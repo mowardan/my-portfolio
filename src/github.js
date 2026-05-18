@@ -10,10 +10,14 @@ const LANG_COLORS = {
 
 const GITHUB_TOKEN = import.meta.env.VITE_GITHUB_TOKEN || '';
 
-const FETCH_OPTIONS = { headers: { Accept: 'application/vnd.github.v3+json' } };
+function fetchOptions() {
+  const headers = { Accept: 'application/vnd.github.v3+json' };
+  if (GITHUB_TOKEN) headers['Authorization'] = `Bearer ${GITHUB_TOKEN}`;
+  return { headers };
+}
 
 async function json(url) {
-  const res = await fetch(url, FETCH_OPTIONS);
+  const res = await fetch(url, fetchOptions());
   if (!res.ok) throw new Error(`GitHub API ${res.status}`);
   return res.json();
 }
