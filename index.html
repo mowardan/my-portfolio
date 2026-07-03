@@ -1,1793 +1,414 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-  <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
-  <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
-  <link rel="icon" href="/favicon.ico" />
-  <link rel="manifest" href="/site.webmanifest" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Mohamed Amine Wardane | Software Engineering Portfolio</title>
-
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: 'Inter', sans-serif;
-      background: transparent;
-      color: #f1f5f9; /* Softer, premium white */
-      overflow-x: hidden;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    :root {
-      --max-content-width: 1536px;
-      --page-padding: clamp(20px, 5vw, 64px);
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --bg-card: rgba(15, 23, 42, 0.4);
-      --glass-border: rgba(255,255,255,0.08);
-      --base-font-size: 16px;
-    }
-
-    /* Refined glowing orbs to match a deep space/cyber theme */
-    body::before {
-      content: "";
-      position: fixed;
-      width: clamp(400px, 40vw, 1000px);
-      height: clamp(400px, 40vw, 1000px);
-      background: radial-gradient(circle, rgba(99, 102, 241, 0.15), transparent 60%);
-      top: -10vw;
-      left: -10vw;
-      z-index: -1;
-    }
-
-    body::after {
-      content: "";
-      position: fixed;
-      width: clamp(400px, 40vw, 1000px);
-      height: clamp(400px, 40vw, 1000px);
-      background: radial-gradient(circle, rgba(56, 189, 248, 0.12), transparent 60%);
-      bottom: -10vw;
-      right: -10vw;
-      z-index: -1;
-    }
-
-    /* Floating Pill Navigation - Senior Dev look */
-    nav {
-      width: 90%;
-      max-width: var(--max-content-width);
-      position: fixed;
-      top: 30px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 16px 40px;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      background: rgba(15, 23, 42, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      border-radius: 50px;
-      z-index: 999;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
-      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    /* Improve nav sizing on medium/small screens */
-    @media (max-width: 900px) {
-      nav { padding: 12px 20px; border-radius: 16px; }
-      .logo-1337 { width: 56px; height: 16px; }
-      .text-flip-container { display: none; }
-    }
-
-    @media (max-width: 480px) {
-      nav { top: 14px; padding: 10px 14px; }
-      .nav-toggle { font-size: 18px; }
-    }
-
-    /* Class added via JS when scrolling down to hide the navbar */
-    nav.nav-hidden {
-      transform: translate(-50%, -150%);
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    nav h2 {
-      font-size: 1.1rem;
-      font-weight: 800;
-      letter-spacing: 2px;
-      text-transform: uppercase;
-      color: #ffffff;
-    }
-
-    nav ul {
-      display: flex;
-      gap: 40px;
-      list-style: none;
-    }
-
-    /* Mobile nav toggle (hidden on desktop) */
-    .nav-toggle {
-      display: none;
-      background: transparent;
-      border: none;
-      color: #94a3b8;
-      cursor: pointer;
-      padding: 8px;
-      border-radius: 8px;
-    }
-
-    nav ul li a {
-      text-decoration: none;
-      color: #94a3b8;
-      font-size: 0.9rem;
-      font-weight: 500;
-      transition: 0.3s ease;
-    }
-
-    nav ul li a:hover {
-      color: #38bdf8;
-    }
-
-    /* CSS Text Flip Animation */
-    .text-flip-container {
-      position: absolute;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 1rem;
-      font-weight: 500;
-      color: #94a3b8; /* text-muted-foreground equivalent */
-    }
-
-    /* --- Scroll Reveal Animations --- */
-    .reveal {
-      opacity: 0;
-      transform: translateY(40px);
-      transition: all 1s cubic-bezier(0.25, 1, 0.5, 1);
-    }
-    
-    .reveal.active {
-      opacity: 1;
-      transform: translateY(0);
-    }
-    
-    .reveal-delay-1 { transition-delay: 0.1s; }
-    .reveal-delay-2 { transition-delay: 0.2s; }
-    .reveal-delay-3 { transition-delay: 0.3s; }
-    /* -------------------------------- */
-
-    .text-flip-wrapper {
-      position: relative;
-      height: 1.5em; /* Contains one line of text at a time */
-      overflow: hidden;
-      min-width: 90px;
-    }
-
-    .text-flip-words {
-      display: flex;
-      flex-direction: column;
-      animation: flip-words 8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-      color: #f1f5f9; /* text-foreground equivalent */
-      font-weight: 700;
-    }
-
-    .text-flip-words span {
-      height: 1.5em;
-      line-height: 1.5em;
-    }
-
-    @keyframes flip-words {
-      0%, 20% { transform: translateY(0); }
-      25%, 45% { transform: translateY(-1.5em); }
-      50%, 70% { transform: translateY(-3.0em); }
-      75%, 95% { transform: translateY(-4.5em); }
-      100% { transform: translateY(-6.0em); }
-    }
-
-    section {
-      padding-top: clamp(60px, 10vh, 150px);
-      padding-bottom: clamp(60px, 10vh, 150px);
-      padding-left: max(var(--page-padding), calc((100vw - var(--max-content-width)) / 2));
-      padding-right: max(var(--page-padding), calc((100vw - var(--max-content-width)) / 2));
-    }
-
-    .hero {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 80px;
-    }
-
-    .hero-left {
-      flex: 1;
-      max-width: clamp(700px, 55%, 1000px);
-    }
-
-    /* Ensure the glass card stacks below hero text on small screens */
-    @media (max-width: 900px) {
-      .hero { flex-direction: column; align-items: stretch; padding-top: 140px; }
-      .hero-left { order: 1; width: 100%; }
-      .glass-card { order: 2; margin: 28px auto 0 auto; }
-      .hero { gap: 24px; }
-    }
-
-    .badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 10px 18px;
-      border-radius: 999px;
-      background: rgba(15, 23, 42, 0.7); /* Darker backdrop to hide 3D stars fighting for attention */
-      backdrop-filter: blur(16px); /* Blurs whatever 3D object goes behind it */
-      border: 1px solid rgba(56, 189, 248, 0.35); /* Stronger neon blue border */
-      margin-bottom: 30px;
-      font-size: 0.9rem;
-      font-weight: 600; /* Thicker text */
-      color: #e0f2fe; /* Very bright, icy blue text */
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.6), inset 0 0 15px rgba(56, 189, 248, 0.15); /* Deep shadow + inner glow */
-    }
-
-    .dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #38bdf8;
-      box-shadow: 0 0 10px #38bdf8;
-      animation: pulse 2s infinite;
-    }
-
-    @keyframes pulse {
-      0% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0.4); }
-      70% { box-shadow: 0 0 0 8px rgba(56, 189, 248, 0); }
-      100% { box-shadow: 0 0 0 0 rgba(56, 189, 248, 0); }
-    }
-
-    .hero h1 {
-      font-size: clamp(2.2rem, 5vw, 4.2rem);
-      line-height: 1.1;
-      font-weight: 900;
-      margin-bottom: 25px;
-      letter-spacing: -1.5px;
-    }
-
-    /* Fluid Animated Gradient Text (Premium Silver & White) */
-    .fluid-gradient {
-      background: linear-gradient(
-        -45deg, 
-        #ffffff 0%,   /* Pure white */
-        #e2e8f0 25%,  /* Bright silver */
-        #cbd5e1 50%,  /* Cool metallic */
-        #e2e8f0 75%,  /* Bright silver */
-        #ffffff 100%  /* Pure white */
-      );
-      background-size: 300% 300%;
-      background-clip: text;
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      animation: fluid-gradient-anim 10s ease infinite;
-      filter: drop-shadow(0 4px 10px rgba(255, 255, 255, 0.15));
-    }
-
-    @keyframes fluid-gradient-anim {
-      0% {
-        background-position: 0% 50%;
-      }
-      50% {
-        background-position: 100% 50%;
-      }
-      100% {
-        background-position: 0% 50%;
-      }
-    }
-
-    .hero p {
-      color: #f8fafc; /* Changed to a brighter white for contrast */
-      line-height: 1.8;
-      font-size: 1.15rem;
-      margin-bottom: 45px;
-      max-width: 600px;
-      font-weight: 500; /* Made text thicker */
-      text-shadow: 0 4px 15px rgba(0, 0, 0, 0.9); /* Added heavy dark shadow so it stands out over 3D scenes */
-    }
-
-    .buttons {
-      display: flex;
-      gap: 20px;
-      flex-wrap: wrap;
-    }
-
-    .btn {
-      padding: 16px 32px;
-      border-radius: 12px;
-      border: none;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.95rem;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .primary {
-      background: linear-gradient(135deg, #3b82f6, #6366f1);
-      color: white;
-      box-shadow: 0 10px 25px rgba(99, 102, 241, 0.3);
-    }
-
-    .primary:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 15px 35px rgba(99, 102, 241, 0.4);
-    }
-
-    .secondary {
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      background: rgba(255, 255, 255, 0.02);
-      color: #f1f5f9;
-      backdrop-filter: blur(10px);
-    }
-
-    .secondary:hover {
-      background: rgba(255, 255, 255, 0.08);
-      border-color: rgba(255, 255, 255, 0.3);
-      transform: translateY(-3px);
-    }
-
-    .glass-card {
-      width: 100%;
-      flex: 0.8;
-      max-width: clamp(420px, 40%, 600px);
-      background: var(--bg-card);
-      border: 1px solid var(--glass-border);
-      backdrop-filter: blur(24px);
-      border-radius: 24px;
-      padding: 28px;
-      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.06);
-    }
-
-    .terminal-header {
-      display: flex;
-      /* top: 50px; */
-      /* right: 1px; */
-      gap: 8px;
-      margin-bottom: 30px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-      padding-bottom: 15px;
-    }
-
-    .circle {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-    }
-
-    .red { background: #ef4444; }
-    .yellow { background: #f59e0b; }
-    .green { background: #10b981; }
-
-    .code-line {
-      font-family: 'JetBrains Mono', 'Fira Code', monospace;
-      color: #cbd5e1;
-      margin-bottom: 15px;
-      line-height: 1.6;
-      font-size: 0.9rem;
-    }
-
-    .code-line span {
-      color: #38bdf8;
-    }
-
-    .terminal-ui {
-      padding: 22px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      min-height: 320px;
-    }
-
-    .terminal-output {
-      flex: 1;
-      overflow-y: auto;
-      font-family: 'JetBrains Mono', 'Fira Code', monospace;
-      font-size: 0.9rem;
-      line-height: 1.5;
-      color: #cbd5e1;
-    }
-
-    .terminal-line {
-      margin-bottom: 8px;
-    }
-
-    .terminal-line.cmd { color: #f8fafc; }
-    .terminal-line.info { color: #38bdf8; }
-    .terminal-line.success { color: #10b981; }
-    .terminal-line.error { color: #ef4444; }
-
-    .terminal-input-line {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      border-top: 1px solid rgba(255,255,255,0.08);
-      padding-top: 10px;
-    }
-
-    .terminal-prompt {
-      color: #38bdf8;
-      font-weight: 700;
-      font-family: 'JetBrains Mono', 'Fira Code', monospace;
-    }
-
-    .terminal-input {
-      width: 100%;
-      background: transparent;
-      border: none;
-      outline: none;
-      color: #f8fafc;
-      font-family: 'JetBrains Mono', 'Fira Code', monospace;
-      font-size: 0.92rem;
-    }
-
-    .section-title {
-      font-size: 3.5rem;
-      margin-bottom: 20px;
-      font-weight: 800;
-      letter-spacing: -1px;
-    }
-
-    .section-subtitle {
-      color: #f8fafc; /* Changed to a brighter white for contrast */
-      margin-bottom: 80px;
-      line-height: 1.8;
-      max-width: 650px;
-      font-size: 1.1rem;
-      font-weight: 500; /* Made text thicker */
-      text-shadow: 0 4px 15px rgba(0, 0, 0, 0.9); /* Added heavy dark shadow so it stands out */
-    }
-
-    .skills-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 30px;
-    }
-
-    .skill-card {
-      background: rgba(15, 23, 42, 0.4);
-      border: 1px solid rgba(255, 255, 255, 0.06);
-      border-radius: 20px;
-      padding: 40px 30px;
-      transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-      backdrop-filter: blur(10px);
-    }
-
-    .skill-card:hover {
-      transform: translateY(-8px);
-      border-color: rgba(99, 102, 241, 0.4);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4), inset 0 0 20px rgba(99, 102, 241, 0.1);
-      background: rgba(30, 41, 59, 0.6);
-    }
-
-    .skill-card h3 {
-      margin-bottom: 16px;
-      font-size: 1.25rem;
-      font-weight: 600;
-      color: #f8fafc;
-    }
-
-    .skill-card p {
-      color: #94a3b8;
-      line-height: 1.7;
-      font-size: 0.95rem;
-      font-weight: 300;
-    }
-
-    .projects {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
-      gap: 40px;
-    }
-
-    /* Make media and images fluid */
-    img, video {
-      max-width: 100%;
-      height: auto;
-      display: block;
-    }
-
-    .project-card {
-      position: relative;
-      background: rgba(15, 23, 42, 0.4);
-      border-radius: 24px;
-      overflow: hidden;
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-      backdrop-filter: blur(10px);
-      min-height: 420px;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .project-card:hover {
-      transform: translateY(-8px) scale(1.02);
-      box-shadow: 0 40px 80px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(56, 189, 248, 0.4);
-    }
-
-    .project-image {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: clamp(1.5rem, 3vw, 2rem);
-      font-weight: 900;
-      letter-spacing: 6px;
-      color: rgba(255, 255, 255, 0.1);
-      transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .project-card:hover .project-image {
-      transform: scale(1.1) translateY(-10%);
-      color: rgba(56, 189, 248, 0.3);
-    }
-
-    .project-content {
-      position: absolute;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      padding: 30px;
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid rgba(255, 255, 255, 0.1);
-      transform: translateY(calc(100% - 90px));
-      transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-    }
-
-    .project-card:hover .project-content {
-      transform: translateY(0);
-    }
-
-    .project-content h3 {
-      margin-bottom: 25px;
-      font-size: 1.5rem;
-      color: #f8fafc;
-      height: 30px;
-      display: flex;
-      align-items: center;
-    }
-
-    .project-content p {
-      color: #94a3b8;
-      line-height: 1.7;
-      margin-bottom: 25px;
-      font-weight: 300;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.4s ease 0.1s;
-    }
-
-    .project-card:hover .project-content p {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .tags {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-bottom: 25px;
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.4s ease 0.2s;
-    }
-
-    .project-card:hover .tags {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .tag {
-      padding: 6px 14px;
-      border-radius: 8px;
-      background: rgba(99, 102, 241, 0.1);
-      border: 1px solid rgba(99, 102, 241, 0.2);
-      color: #818cf8;
-      font-size: 0.8rem;
-      font-weight: 500;
-    }
-
-    .project-links {
-      opacity: 0;
-      transform: translateY(10px);
-      transition: all 0.4s ease 0.3s;
-    }
-
-    .project-card:hover .project-links {
-      opacity: 1;
-      transform: translateY(0);
-    }
-
-    .project-links a {
-      text-decoration: none;
-      color: #e2e8f0;
-      font-weight: 600;
-      font-size: 0.95rem;
-      opacity: 0.8;
-      transition: 0.3s;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .project-links a:hover {
-      opacity: 1;
-      color: #38bdf8;
-    }
-
-    .contact {
-      text-align: center;
-    }
-
-    .contact-box {
-      margin-top: 40px;
-      padding: 80px 40px;
-      border-radius: 30px;
-      background: linear-gradient(180deg, rgba(30, 41, 59, 0.4) 0%, rgba(15, 23, 42, 0.2) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(20px);
-    }
-
-    .contact-box h2 {
-      font-size: 3.5rem;
-      margin-bottom: 25px;
-      letter-spacing: -1px;
-    }
-
-    .contact-box p {
-      max-width: 600px;
-      margin: 0 auto 45px auto;
-      color: #94a3b8;
-      line-height: 1.8;
-      font-weight: 300;
-      font-size: 1.1rem;
-    }
-
-    footer {
-      padding-top: 40px;
-      padding-bottom: 40px;
-      padding-left: max(var(--page-padding), calc((100vw - var(--max-content-width)) / 2));
-      padding-right: max(var(--page-padding), calc((100vw - var(--max-content-width)) / 2));
-      border-top: 1px solid rgba(255, 255, 255, 0.05);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 20px;
-      margin-top: auto;
-      background: linear-gradient(to top, rgba(5, 8, 22, 1) 0%, rgba(5, 8, 22, 0.6) 100%);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-
-    @media (max-width: 700px) {
-      footer { flex-direction: column; text-align: center; gap: 12px; }
-      footer p { order: 2; }
-      .socials { order: 1; }
-    }
-
-    footer p {
-      color: #64748b;
-      font-size: 0.9rem;
-      margin: 0;
-    }
-
-    .socials {
-      display: flex;
-      align-items: center;
-      gap: 25px;
-    }
-
-    .socials a {
-      color: #94a3b8;
-      text-decoration: none;
-      font-weight: 500;
-      transition: 0.3s;
-      font-size: 0.95rem;
-    }
-
-    .socials a:hover {
-      color: #f8fafc;
-    }
-
-    @media(max-width: 1100px) {
-      .hero {
-        flex-direction: column;
-        justify-content: center;
-        text-align: center;
-        padding-top: 180px;
-      }
-      .hero h1 { font-size: 4rem; }
-      .buttons { justify-content: center; }
-      nav { width: 95%; top: 20px; }
-      nav ul { display: none; }
-      .nav-toggle { display: inline-flex; align-items: center; gap: 8px; }
-      nav.nav-open ul { display: flex; flex-direction: column; gap: 14px; margin-top: 12px; }
-      nav.nav-open { padding-bottom: 16px; }
-      nav.nav-open ul li a { font-size: 1rem; }
-    }
-
-    @media(max-width: 700px) {
-      .hero h1 { font-size: 3rem; }
-      .section-title { font-size: 2.5rem; }
-      .glass-card { width: 100%; }
-      .contact-box { padding: 50px 25px; }
-      .contact-box h2 { font-size: 2.5rem; }
-      .hero { padding: 110px 6%; gap: 20px; }
-      .hero-left { max-width: 100%; }
-      .project-image { height: auto; padding: 40px 0; }
-      .btn { width: 100%; justify-content: center; }
-      .buttons { flex-direction: column; gap: 12px; }
-    }
-
-    /* Hide heavy 3D canvas on smaller screens to improve performance */
-    @media (max-width: 900px) {
-      canvas { display: none; }
-    }
-
-    /* Respect reduced motion preferences */
-    @media (prefers-reduced-motion: reduce) {
-      * { animation: none !important; transition: none !important; }
-      .reveal { opacity: 1 !important; transform: none !important; }
-    }
-
-    /* ─── GitHub Section ─────────────────────────────────── */
-    #github-section {
-      width: 100%;
-      max-width: 1000px;
-      margin: 0 auto;
-    }
-
-    .gh-loading {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      padding: 60px 20px;
-      color: #94a3b8;
-      font-size: 0.95rem;
-    }
-
-    .gh-spinner {
-      width: 20px;
-      height: 20px;
-      border: 2px solid rgba(56,189,248,0.2);
-      border-top-color: #38bdf8;
-      border-radius: 50%;
-      animation: gh-spin 0.8s linear infinite;
-    }
-
-    @keyframes gh-spin { to { transform: rotate(360deg); } }
-
-    .gh-error {
-      flex-direction: column;
-      gap: 20px;
-      text-align: center;
-    }
-
-    .gh-stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 16px;
-      margin-bottom: 32px;
-    }
-
-    .gh-stat {
-      background: var(--bg-card);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 24px 16px;
-      backdrop-filter: blur(10px);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .gh-stat strong {
-      font-size: 2rem;
-      font-weight: 800;
-      color: #f1f5f9;
-      letter-spacing: -1px;
-      line-height: 1;
-    }
-
-    .gh-stat span {
-      font-size: 0.8rem;
-      color: #94a3b8;
-      font-weight: 500;
-      text-transform: uppercase;
-      letter-spacing: 1px;
-    }
-
-    /* Contribution Graph */
-    .gh-contrib {
-      background: var(--bg-card);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 24px;
-      backdrop-filter: blur(10px);
-      margin-bottom: 32px;
-      overflow-x: auto;
-    }
-
-    .gh-contrib-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 20px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: #94a3b8;
-    }
-
-    .gh-contrib-legend {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.7rem;
-      color: #64748b;
-    }
-
-    .gh-contrib-grid {
-      display: flex;
-      gap: 3px;
-      min-height: 130px;
-    }
-
-    .gh-contrib-labels {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-      margin-right: 6px;
-    }
-
-    .gh-row-label {
-      width: 28px;
-      height: 14px;
-      font-size: 0.6rem;
-      color: #64748b;
-      line-height: 14px;
-      text-align: right;
-      flex-shrink: 0;
-    }
-
-    .gh-contrib-cells {
-      display: flex;
-      gap: 3px;
-      flex: 1;
-    }
-
-    .gh-week {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .gh-cell {
-      width: 14px;
-      height: 14px;
-      border-radius: 3px;
-      flex-shrink: 0;
-      cursor: default;
-    }
-
-    .gh-cell--none { background: transparent; }
-    .gh-cell--0 { background: #1e293b; }
-    .gh-cell--1 { background: #0e4429; }
-    .gh-cell--2 { background: #006d32; }
-    .gh-cell--3 { background: #26a641; }
-    .gh-cell--4 { background: #39d353; }
-
-    /* Repos Section */
-    .gh-repos-title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      color: #f1f5f9;
-      margin-bottom: 20px;
-      text-align: left;
-    }
-
-    .gh-repos-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 16px;
-      margin-bottom: 24px;
-    }
-
-    .gh-repo-card {
-      display: flex;
-      flex-direction: column;
-      background: var(--bg-card);
-      border: 1px solid var(--glass-border);
-      border-radius: 16px;
-      padding: 20px;
-      text-decoration: none;
-      backdrop-filter: blur(10px);
-      transition: all 0.3s cubic-bezier(0.4,0,0.2,1);
-      text-align: left;
-    }
-
-    .gh-repo-card:hover {
-      transform: translateY(-4px);
-      border-color: rgba(56,189,248,0.3);
-      box-shadow: 0 12px 30px rgba(0,0,0,0.3);
-    }
-
-    .gh-repo-header {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .gh-repo-header svg {
-      color: #94a3b8;
-      flex-shrink: 0;
-    }
-
-    .gh-repo-name {
-      font-weight: 600;
-      font-size: 0.95rem;
-      color: #e2e8f0;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .gh-repo-desc {
-      color: #94a3b8;
-      font-size: 0.82rem;
-      line-height: 1.5;
-      margin-bottom: 12px;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-    }
-
-    .gh-repo-meta {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      font-size: 0.78rem;
-      color: #94a3b8;
-      margin-bottom: 12px;
-    }
-
-    .gh-repo-meta svg {
-      vertical-align: text-bottom;
-      margin-right: 2px;
-    }
-
-    .gh-repo-primary-lang {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-    }
-
-    .lang-dot, .gh-lang-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
-      display: inline-block;
-      flex-shrink: 0;
-    }
-
-    .gh-lang-bars {
-      display: flex;
-      height: 6px;
-      border-radius: 3px;
-      overflow: hidden;
-      background: rgba(255,255,255,0.06);
-    }
-
-    .gh-lang-bar {
-      height: 100%;
-      transition: width 0.4s ease;
-    }
-
-    .gh-lang-labels {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-top: 8px;
-    }
-
-    .gh-lang-label {
-      display: flex;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.7rem;
-      color: #94a3b8;
-    }
-
-    .gh-profile-link {
-      margin: 0 auto;
-      display: inline-flex;
-    }
-
-    /* Recent Activity Feed */
-    .gh-activity {
-      display: flex;
-      flex-direction: column;
-      gap: 0;
-    }
-
-    .gh-activity-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 0;
-      text-decoration: none;
-      border-bottom: 1px solid rgba(255,255,255,0.05);
-      transition: opacity 0.2s ease;
-    }
-
-    .gh-activity-item:last-child { border-bottom: none; }
-    .gh-activity-item:hover { opacity: 0.8; }
-
-    .gh-activity-icon {
-      flex-shrink: 0;
-      width: 32px;
-      height: 32px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 8px;
-      background: rgba(255,255,255,0.06);
-      color: #94a3b8;
-    }
-
-    .gh-activity-msg {
-      flex: 1;
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      line-height: 1.4;
-    }
-
-    .gh-activity-msg strong { color: #e2e8f0; font-weight: 600; }
-    .gh-activity-msg em { color: #94a3b8; font-style: normal; }
-
-    .gh-activity-time {
-      font-size: 0.7rem;
-      color: #64748b;
-      flex-shrink: 0;
-    }
-
-    @media (max-width: 768px) {
-      .gh-stats { grid-template-columns: repeat(2, 1fr); }
-      .gh-repos-grid { grid-template-columns: 1fr; }
-      .gh-contrib-grid { overflow-x: auto; }
-      .gh-cell { width: 12px; height: 12px; }
-    }
-
-    @media (max-width: 480px) {
-      .gh-stat strong { font-size: 1.5rem; }
-      .gh-stat { padding: 16px 12px; }
-    }
-
-    /* 3D background classes */
-    canvas {
-      position: fixed;
-      top: 0;
-      left: 0;
-      z-index: -10;
-    }
-    
-    main {
-      position: relative;
-      z-index: 10;
-    }
-
-    /* 1337 Logo Styles */
-    .logo-1337 {
-      width: 76px;
-      height: 20px;
-      position: relative;
-      cursor: pointer;
-      display: inline-block;
-      transition: transform 0.5s ease;
-    }
-    
-    .logo-1337:hover {
-      transform: scale(1.1);
-    }
-
-    .logo-1337 svg {
-      width: 100%;
-      height: 100%;
-    }
-    .stat-badge:hover {
-      background: rgba(255, 255, 255, 0.1) !important;
-      border-color: rgba(255, 255, 255, 0.3) !important;
-      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
-      transform: translateY(-2px);
-    }
-
-    /* Minimalism & Modernism Override */
-    :root {
-      --max-content-width: 970px;
-      --page-padding: clamp(22px, 4.5vw, 72px);
-      --surface: rgba(255, 255, 255, 0.46);
-      --surface-soft: rgba(255, 255, 255, 0.32);
-      --ink: #111111;
-      --ink-muted: #666666;
-      --line: rgba(0, 0, 0, 0.12);
-      --line-strong: rgba(0, 0, 0, 0.18);
-      --accent-min: #1f1f1f;
-    }
-
-    body {
-      font-family: 'Manrope', sans-serif;
-      background: rgba(250, 250, 250, 0.08);
-      color: var(--ink);
-      letter-spacing: 0;
-    }
-
-    body::before,
-    body::after {
-      display: none;
-    }
-
-    canvas {
-      filter: grayscale(0.1) contrast(1) saturate(1);
-      opacity: 0.28;
-    }
-
-    nav {
-      background: rgba(255, 255, 255, 0.44);
-      border: 1px solid var(--line);
-      box-shadow: 0 8px 26px rgba(0, 0, 0, 0.06);
-      backdrop-filter: blur(8px);
-      border-radius: 16px;
-      top: 20px;
-    }
-
-    nav ul {
-      gap: 28px;
-    }
-
-    nav ul li a,
-    .text-flip-container {
-      color: #7a7a7a;
-      font-weight: 600;
-    }
-
-    .text-flip-words {
-      color: #111111;
-    }
-
-    nav ul li a:hover {
-      color: var(--ink);
-    }
-
-    .logo-1337 svg path {
-      fill: #1a1a1a;
-    }
-
-    section {
-      padding-top: clamp(88px, 12vh, 150px);
-      padding-bottom: clamp(88px, 12vh, 150px);
-    }
-
-    .hero {
-      gap: clamp(36px, 5vw, 88px);
-    }
-
-    .badge {
-      background: rgba(255, 255, 255, 0.38);
-      border: 1px solid var(--line);
-      box-shadow: none;
-      color: #404040;
-      backdrop-filter: blur(6px);
-      font-weight: 600;
-    }
-
-    .dot {
-      background: #111111;
-      box-shadow: none;
-      animation: none;
-    }
-
-    .fluid-gradient {
-      background: none;
-      -webkit-text-fill-color: #111111;
-      color: #111111;
-      filter: none;
-      animation: none;
-      letter-spacing: -2px;
-    }
-
-    .hero p,
-    .section-subtitle,
-    .project-content p,
-    .contact-box p,
-    .skill-card p {
-      color: var(--ink-muted);
-      text-shadow: none;
-      font-weight: 500;
-    }
-
-    .buttons {
-      gap: 14px;
-    }
-
-    .btn {
-      border-radius: 10px;
-      font-weight: 700;
-      box-shadow: none;
-      padding: 14px 24px;
-      border: 1px solid var(--line-strong);
-    }
-
-    .primary {
-      background: #171717;
-      color: #ffffff;
-      border-color: #171717;
-    }
-
-    .primary:hover {
-      background: #000000;
-      transform: translateY(-1px);
-      box-shadow: none;
-    }
-
-    .secondary {
-      background: rgba(255, 255, 255, 0.34);
-      color: var(--ink);
-      border: 1px solid var(--line-strong);
-      backdrop-filter: blur(6px);
-    }
-
-    .secondary:hover {
-      background: rgba(255, 255, 255, 0.5);
-      border-color: #cbcbcb;
-      transform: translateY(-1px);
-    }
-
-    .glass-card,
-    .skill-card,
-    .project-card,
-    .contact-box {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      box-shadow: none;
-      backdrop-filter: blur(7px);
-    }
-
-    .terminal-header {
-      border-bottom: 1px solid var(--line);
-      margin-bottom: 20px;
-    }
-
-    .code-line {
-      color: #404040;
-      font-family: 'IBM Plex Mono', monospace;
-      margin-bottom: 10px;
-    }
-
-    .code-line span {
-      color: #111111;
-      font-weight: 600;
-    }
-
-    .section-title,
-    .contact-box h2,
-    .hero h1 {
-      color: #111111;
-      letter-spacing: -1.8px;
-      font-weight: 900;
-      text-transform: capitalize;
-    }
-
-    .section-title {
-      margin-bottom: 14px;
-    }
-
-    .skills-grid,
-    .projects {
-      gap: 18px;
-    }
-
-    .skill-card,
-    .project-content,
-    .contact-box {
-      border-radius: 14px;
-    }
-
-    .skill-card {
-      padding: 28px 24px;
-    }
-
-    .skill-card:hover,
-    .project-card:hover {
-      transform: translateY(-2px);
-      border-color: #cfcfcf;
-      box-shadow: none;
-      background: #ffffff;
-    }
-
-    .project-image {
-      background: linear-gradient(180deg, #f5f5f5 0%, #ececec 100%);
-      color: rgba(17, 17, 17, 0.16);
-      letter-spacing: 4px;
-    }
-
-    .project-card:hover .project-image {
-      transform: none;
-      color: rgba(17, 17, 17, 0.2);
-    }
-
-    .project-content {
-      background: rgba(255, 255, 255, 0.58);
-      border-top: 1px solid var(--line);
-      backdrop-filter: blur(7px);
-    }
-
-    .project-content h3,
-    .contact-box h2,
-    .skill-card h3 {
-      color: #111111;
-    }
-
-    .tag {
-      background: rgba(255, 255, 255, 0.4);
-      color: #333333;
-      border: 1px solid rgba(0, 0, 0, 0.12);
-      border-radius: 999px;
-      font-weight: 600;
-    }
-
-    .project-links a {
-      color: #222222;
-      opacity: 1;
-      font-weight: 700;
-    }
-
-    .project-links a:hover {
-      color: #000000;
-      text-decoration: underline;
-      text-underline-offset: 3px;
-    }
-
-    #github-contributions .glass-card {
-      background: rgba(255, 255, 255, 0.5);
-      border: 1px solid var(--line);
-    }
-
-    /* GitHub Section Override */
-    .gh-stat {
-      background: var(--surface) !important;
-      border: 1px solid var(--line) !important;
-      backdrop-filter: blur(7px);
-    }
-
-    .gh-stat strong { color: var(--ink) !important; }
-    .gh-stat span { color: var(--ink-muted) !important; }
-
-    .gh-contrib {
-      background: var(--surface) !important;
-      border: 1px solid var(--line) !important;
-    }
-
-    .gh-contrib-header { color: var(--ink-muted) !important; }
-    .gh-contrib-legend { color: var(--ink-muted) !important; }
-
-    .gh-cell--0 { background: #ebedf0 !important; }
-    .gh-cell--1 { background: #9be9a8 !important; }
-    .gh-cell--2 { background: #40c463 !important; }
-    .gh-cell--3 { background: #30a14e !important; }
-    .gh-cell--4 { background: #216e39 !important; }
-
-    .gh-repo-card {
-      background: var(--surface) !important;
-      border: 1px solid var(--line) !important;
-    }
-
-    .gh-repo-card:hover {
-      background: #ffffff !important;
-      border-color: #cfcfcf !important;
-      box-shadow: none !important;
-      transform: translateY(-2px);
-    }
-
-    .gh-repo-name { color: var(--ink) !important; }
-    .gh-repo-desc { color: var(--ink-muted) !important; }
-    .gh-repo-meta { color: var(--ink-muted) !important; }
-
-    .gh-lang-labels { color: var(--ink-muted) !important; }
-    .gh-repos-title { color: var(--ink) !important; }
-    .gh-row-label { color: var(--ink-muted) !important; }
-    .gh-loading { color: var(--ink-muted) !important; }
-
-    .gh-activity-item { border-color: var(--line) !important; }
-    .gh-activity-item:hover { opacity: 0.7 !important; }
-    .gh-activity-icon { background: rgba(0,0,0,0.04) !important; color: var(--ink-muted) !important; }
-    .gh-activity-msg { color: var(--ink-muted) !important; }
-    .gh-activity-msg strong { color: var(--ink) !important; }
-    .gh-activity-time { color: var(--ink-muted) !important; }
-
-    footer {
-      background: rgba(255, 255, 255, 0.42);
-      border-top: 1px solid var(--line);
-      backdrop-filter: blur(8px);
-    }
-
-    footer p,
-    .socials a {
-      color: #6a6a6a;
-    }
-
-    .socials a:hover {
-      color: #111111;
-    }
-
-    /* Center Skills & Expertise */
-    #skills .section-title {
-      text-align: center;
-    }
-
-    #skills .section-subtitle {
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    /* Center Featured Projects */
-    #projects .section-title {
-      text-align: center;
-    }
-
-    #projects .section-subtitle {
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    /* Center GitHub Contributions */
-    #github-contributions .section-title {
-      text-align: center;
-    }
-
-    #github-contributions .section-subtitle {
-      margin-left: auto;
-      margin-right: auto;
-    }
-
-    @media (max-width: 900px) {
-      nav {
-        border-radius: 12px;
-      }
-
-      .hero {
-        gap: 24px;
-      }
-
-      .section-title {
-        font-size: 2.1rem;
-      }
-    }
-  </style>
-</head>
-
-<body>
-  <!-- Three.js Canvas -->
-  <canvas id="bg"></canvas>
-
-  <main>
-    <nav>
-      <div class="logo-1337">
-        <svg width="76" height="20" viewBox="0 0 76 20" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M2.8333 17.6623H5.92418V2.33766H2.31816V5.45455H0V1.49012e-07H8.75748V17.6623H11.8484V20H2.8333V17.6623Z" fill="white"/>
-          <path d="M21.3785 17.6623H30.6512V10.9091H22.1513V8.57143H30.6512V2.33766H21.3785V0H33.4845V20H21.3785V17.6623Z" fill="white"/>
-          <path d="M42.2419 17.6623H51.5146V10.9091H43.0147V8.57143H51.5146V2.33766H42.2419V0H54.3479V20H42.2419V17.6623Z" fill="white"/>
-          <path d="M72.6355 2.33766H64.9084V7.27273H62.5902V0H75.2113V20H72.6355V2.33766Z" fill="white"/>
-        </svg>
-      </div>
-
-      <div class="text-flip-container">
-        <span>I am a</span>
-        <div class="text-flip-wrapper">
-          <div class="text-flip-words">
-            <span>Developer</span>
-            <span>Designer</span>
-            <span>Creator</span>
-            <span>Builder</span>
-            <span aria-hidden="true">Developer</span>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <title>Mohamed Amine Wardane | Software Engineering Portfolio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <div class="page-grain" aria-hidden="true"></div>
+    <div class="dot-grid" aria-hidden="true"></div>
+
+    <div class="status-ticker" aria-label="System status ticker">
+      <span class="status-ticker__time" data-local-time>--:--</span>
+      <span class="status-ticker__sep">·</span>
+      <span class="status-ticker__line" data-status-line
+        >$ status: available_for_internships</span
+      >
+      <span class="status-ticker__cursor" aria-hidden="true">|</span>
+    </div>
+
+    <main class="page-shell">
+      <nav class="site-nav" data-nav>
+        <a class="site-nav__mark" href="#about" aria-label="Home">
+          <svg
+            width="76"
+            height="20"
+            viewBox="0 0 76 20"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path
+              d="M2.8333 17.6623H5.92418V2.33766H2.31816V5.45455H0V1.49012e-07H8.75748V17.6623H11.8484V20H2.8333V17.6623Z"
+              fill="currentColor"
+            />
+            <path
+              d="M21.3785 17.6623H30.6512V10.9091H22.1513V8.57143H30.6512V2.33766H21.3785V0H33.4845V20H21.3785V17.6623Z"
+              fill="currentColor"
+            />
+            <path
+              d="M42.2419 17.6623H51.5146V10.9091H43.0147V8.57143H51.5146V2.33766H42.2419V0H54.3479V20H42.2419V17.6623Z"
+              fill="currentColor"
+            />
+            <path
+              d="M72.6355 2.33766H64.9084V7.27273H62.5902V0H75.2113V20H72.6355V2.33766Z"
+              fill="currentColor"
+            />
+          </svg>
+        </a>
+
+        <div class="site-nav__links" aria-label="Primary">
+          <a href="#about">About</a>
+          <a href="#skills">Skills</a>
+          <a href="#projects">Projects</a>
+          <a href="#contact">Contact</a>
+        </div>
+      </nav>
+
+      <section class="hero section" id="about">
+        <figure class="hero-portrait" aria-hidden="true">
+          <img
+            data-portrait-image
+            alt="Mohamed Amine Wardane portrait"
+            loading="eager"
+            decoding="async"
+          />
+        </figure>
+
+        <div class="hero__content">
+          <div class="eyebrow-chip reveal" data-reveal style="--delay: 0ms">
+            Software Engineering Student @ 1337
+          </div>
+
+          <h1
+            class="hero__title"
+            data-hero-name
+            aria-label="Mohamed Amine Wardane"
+          >
+            <span>Mohamed Amine</span>
+            <span>Wardane</span>
+          </h1>
+
+          <p
+            class="hero__typewriter"
+            data-typewriter
+            data-words="Developer,Designer,Creator,Builder"
+          >
+            Developer
+          </p>
+
+          <p class="hero__copy reveal" data-reveal style="--delay: 180ms">
+            Software engineering student at 1337 Coding School. Passionate about
+            systems programming, Unix architecture, backend engineering, and
+            building scalable digital experiences. Writing efficient code and
+            solving complex technical challenges.
+          </p>
+
+          <div class="hero__actions reveal" data-reveal style="--delay: 260ms">
+            <a
+              class="button button--filled"
+              href="https://github.com/mowardan"
+              target="_blank"
+              rel="noreferrer"
+              >View GitHub</a
+            >
+            <a
+              class="button button--outline"
+              href="https://www.linkedin.com/in/mohamed-amine-wardane-18a79a342/?skipRedirect=true"
+              target="_blank"
+              rel="noreferrer"
+              >LinkedIn Profile</a
+            >
           </div>
         </div>
-      </div>
+      </section>
 
-      <button class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-        </svg>
-      </button>
-
-      <ul>
-        <li><a href="#about">About</a></li>
-        <li><a href="#skills">Skills</a></li>
-        <li><a href="#projects">Projects</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-
-    <section class="hero reveal" id="about">
-      <div class="hero-left">
-        <div class="badge reveal reveal-delay-1">
-          <div class="dot"></div>
-          Software Engineering Student @ 1337
+      <section id="skills" class="section section--bordered">
+        <div class="section__header reveal" data-reveal style="--delay: 0ms">
+          <p class="section__kicker">Skills & Expertise</p>
+          <h2 class="section__title">
+            Building strong foundations in software engineering through
+            low-level programming, backend systems, DevOps tools, concurrency,
+            and modern web technologies.
+          </h2>
         </div>
 
-        <h1 class="fluid-gradient reveal reveal-delay-2">
-          Mohamed Amine <br>
-          Wardane
-        </h1>
-
-        <p class="reveal reveal-delay-3">
-          Software engineering student at 1337 Coding School.
-          Passionate about systems programming, Unix architecture,
-          backend engineering, and building scalable digital experiences.
-          Writing efficient code and solving complex technical challenges.
-        </p>
-
-        <div class="buttons reveal reveal-delay-3">
-          <a class="btn primary" href="https://github.com/mowardan" target="_blank" style="gap: 8px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/>
-            </svg>
-            View GitHub
-          </a>
-          <a class="btn secondary" href="https://www.linkedin.com/in/mohamed-amine-wardane-18a79a342/?skipRedirect=true" target="_blank" style="gap: 8px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-              <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-            </svg>
-            LinkedIn Profile
-          </a>
+        <div class="skills-grid">
+          <article class="skill-card reveal" data-reveal style="--delay: 80ms">
+            <p class="skill-card__meta">Frontend</p>
+            <h3>Frontend Engineering</h3>
+            <p>
+              Creating responsive interfaces using Next.js, TypeScript, React,
+              and clean UI principles optimized for performance.
+            </p>
+          </article>
+          <article class="skill-card reveal" data-reveal style="--delay: 140ms">
+            <p class="skill-card__meta">Backend</p>
+            <h3>Backend Development</h3>
+            <p>
+              Scalable backend systems, APIs, containerized infrastructures, and
+              server-side logic strictly adhering to clean architecture.
+            </p>
+          </article>
+          <article class="skill-card reveal" data-reveal style="--delay: 200ms">
+            <p class="skill-card__meta">Systems</p>
+            <h3>Systems Programming</h3>
+            <p>
+              Deep expertise in Unix environments, parsing, IPC, memory
+              management, multithreading, and file descriptors using C/C++.
+            </p>
+          </article>
+          <article class="skill-card reveal" data-reveal style="--delay: 260ms">
+            <p class="skill-card__meta">Problem Solving</p>
+            <h3>Problem Solving</h3>
+            <p>
+              Tackling complex engineering challenges through advanced
+              debugging, algorithmic optimization, and methodical software
+              design.
+            </p>
+          </article>
         </div>
-      </div>
+      </section>
 
-      <div id="terminal-mount" class="reveal reveal-delay-3"></div>
-    </section>
-
-    <section id="skills" class="reveal">
-      <h2 class="section-title reveal reveal-delay-1">Skills & Expertise</h2>
-      <p class="section-subtitle reveal reveal-delay-2">
-        Building strong foundations in software engineering through
-        low-level programming, backend systems, DevOps tools,
-        concurrency, and modern web technologies.
-      </p>
-
-      <div class="skills-grid">
-        <div class="skill-card reveal reveal-delay-1">
-          <h3>Frontend Engineering</h3>
-          <p>Creating responsive interfaces using Next.js, TypeScript, React, and clean UI principles optimized for performance.</p>
+      <section id="projects" class="section section--bordered">
+        <div class="section__header reveal" data-reveal style="--delay: 0ms">
+          <p class="section__kicker">Featured Projects</p>
+          <h2 class="section__title">
+            Highlighting complex implementations across systems programming,
+            server architecture, and applied AI.
+          </h2>
         </div>
-        <div class="skill-card reveal reveal-delay-2">
-          <h3>Backend Development</h3>
-          <p>Scalable backend systems, APIs, containerized infrastructures, and server-side logic strictly adhering to clean architecture.</p>
-        </div>
-        <div class="skill-card reveal reveal-delay-3">
-          <h3>Systems Programming</h3>
-          <p>Deep expertise in Unix environments, parsing, IPC, memory management, multithreading, and file descriptors using C/C++.</p>
-        </div>
-        <div class="skill-card reveal reveal-delay-3">
-          <h3>Problem Solving</h3>
-          <p>Tackling complex engineering challenges through advanced debugging, algorithmic optimization, and methodical software design.</p>
-        </div>
-      </div>
-    </section>
 
-    <section id="projects" class="reveal">
-      <h2 class="section-title reveal reveal-delay-1">Featured Projects</h2>
-      <p class="section-subtitle reveal reveal-delay-2">
-        Highlighting complex implementations across systems programming, server architecture, and applied AI.
-      </p>
-
-      <div class="projects">
-        <div class="project-card reveal reveal-delay-1">
-          <div class="project-image">MINISHELL</div>
-          <div class="project-content">
+        <div class="projects-grid">
+          <article
+            class="project-card reveal"
+            data-reveal
+            style="--delay: 80ms"
+          >
+            <div class="project-card__label">SYSTEMS</div>
             <h3>Minishell</h3>
-            <p>A custom Unix shell developed in C supporting AST parsing, complex pipelines, redirections, and strict signal handling built from scratch.</p>
-            <div class="tags">
-              <div class="tag">C</div>
-              <div class="tag">Unix</div>
-              <div class="tag">Syscalls</div>
-              <div class="tag">Compilers</div>
+            <p>
+              A custom Unix shell developed in C supporting AST parsing, complex
+              pipelines, redirections, and strict signal handling built from
+              scratch.
+            </p>
+            <div class="project-card__tags">
+              <span>C</span><span>Unix</span><span>Syscalls</span
+              ><span>Compilers</span>
             </div>
-            <div class="project-links">
-              <a href="https://github.com/mowardan/MINISHELL" target="_blank">View Repository →</a>
+            <div class="project-card__links">
+              <a
+                href="https://github.com/mowardan/MINISHELL"
+                target="_blank"
+                rel="noreferrer"
+                >View Repository →</a
+              >
             </div>
-          </div>
-        </div>
+          </article>
 
-        <div class="project-card reveal reveal-delay-2">
-          <div class="project-image">DOCKER</div>
-          <div class="project-content">
+          <article
+            class="project-card reveal"
+            data-reveal
+            style="--delay: 140ms"
+          >
+            <div class="project-card__label">INFRASTRUCTURE</div>
             <h3>Inception Infrastructure</h3>
-            <p>End-to-end containerized web infrastructure using Docker Compose. Integrates Nginx, WordPress, and MariaDB instances connected via custom bridge networks.</p>
-            <div class="tags">
-              <div class="tag">Docker</div>
-              <div class="tag">Nginx</div>
-              <div class="tag">DevOps</div>
-              <div class="tag">Linux</div>
+            <p>
+              End-to-end containerized web infrastructure using Docker Compose.
+              Integrates Nginx, WordPress, and MariaDB instances connected via
+              custom bridge networks.
+            </p>
+            <div class="project-card__tags">
+              <span>Docker</span><span>Nginx</span><span>DevOps</span
+              ><span>Linux</span>
             </div>
-            <div class="project-links">
-              <a href="https://github.com/mowardan" target="_blank">View Repository →</a>
+            <div class="project-card__links">
+              <a
+                href="https://github.com/mowardan"
+                target="_blank"
+                rel="noreferrer"
+                >View Repository →</a
+              >
             </div>
-          </div>
-        </div>
+          </article>
 
-        <div class="project-card reveal reveal-delay-3">
-          <div class="project-image">AI / RAG</div>
-          <div class="project-content">
+          <article
+            class="project-card reveal"
+            data-reveal
+            style="--delay: 200ms"
+          >
+            <div class="project-card__label">AI</div>
             <h3>RAG Vector Pipelines</h3>
-            <p>Scalable semantic search pipelines combining large language models with Pinecone vector databases to perform highly contextual Retrieval-Augmented Generation.</p>
-            <div class="tags">
-              <div class="tag">AI</div>
-              <div class="tag">Python</div>
-              <div class="tag">Vector DB</div>
-              <div class="tag">APIs</div>
+            <p>
+              Scalable semantic search pipelines combining large language models
+              with Pinecone vector databases to perform highly contextual
+              Retrieval-Augmented Generation.
+            </p>
+            <div class="project-card__tags">
+              <span>AI</span><span>Python</span><span>Vector DB</span
+              ><span>APIs</span>
             </div>
-            <div class="project-links">
-              <a href="https://1337-chat.vercel.app" target="_blank">🌐 Live Demo →</a>
-              <a href="https://github.com/gouomar/1337_chat" target="_blank">View Repository →</a>
+            <div class="project-card__links">
+              <a
+                href="https://1337-chat.vercel.app"
+                target="_blank"
+                rel="noreferrer"
+                >🌐 Live Demo →</a
+              >
+              <a
+                href="https://github.com/gouomar/1337_chat"
+                target="_blank"
+                rel="noreferrer"
+                >View Repository →</a
+              >
             </div>
-          </div>
-        </div>
+          </article>
 
-        <div class="project-card reveal reveal-delay-1">
-          <div class="project-image">BA3BOU3</div>
-          <div class="project-content">
+          <article
+            class="project-card reveal"
+            data-reveal
+            style="--delay: 260ms"
+          >
+            <div class="project-card__label">PRODUCT</div>
             <h3>Ba3bou3 Learning Platform</h3>
-            <p>A learning platform for 42 students to visualize their curriculum progress and project architectures. Features OAuth login with 42 Intra API, interactive roadmaps with Mermaid diagrams, and an architecture visualizer with clickable nodes.</p>
-            <div class="tags">
-              <div class="tag">42 Intra API</div>
-              <div class="tag">OAuth</div>
-              <div class="tag">Mermaid</div>
-              <div class="tag">Full Stack</div>
+            <p>
+              A learning platform for 42 students to visualize their curriculum
+              progress and project architectures. Features OAuth login with 42
+              Intra API, interactive roadmaps with Mermaid diagrams, and an
+              architecture visualizer with clickable nodes.
+            </p>
+            <div class="project-card__tags">
+              <span>42 Intra API</span><span>OAuth</span><span>Mermaid</span
+              ><span>Full Stack</span>
             </div>
-            <div class="project-links">
-              <a href="https://www.ba3bou3.me/login" target="_blank">🌐 Live Demo →</a>
-              <a href="https://github.com/gouomar/ka3kou3_v2" target="_blank">View Repository →</a>
+            <div class="project-card__links">
+              <a
+                href="https://www.ba3bou3.me/login"
+                target="_blank"
+                rel="noreferrer"
+                >🌐 Live Demo →</a
+              >
+              <a
+                href="https://github.com/gouomar/ka3kou3_v2"
+                target="_blank"
+                rel="noreferrer"
+                >View Repository →</a
+              >
             </div>
+          </article>
+        </div>
+      </section>
+
+      <section
+        id="github-contributions"
+        class="section section--bordered section--center"
+      >
+        <div class="section__header reveal" data-reveal style="--delay: 0ms">
+          <p class="section__kicker">GitHub Contributions</p>
+          <h2 class="section__title">
+            Live data from my GitHub profile — repos, languages, and recent
+            activity.
+          </h2>
+        </div>
+        <div
+          id="github-section"
+          class="github-panel reveal"
+          data-reveal
+          style="--delay: 120ms"
+        ></div>
+      </section>
+
+      <section class="section section--bordered contact-section" id="contact">
+        <div class="contact-panel reveal" data-reveal style="--delay: 0ms">
+          <p class="section__kicker">Contact</p>
+          <h2>Let's Engineer Something</h2>
+          <p>
+            I'm actively seeking software engineering internships and
+            opportunities to solve hard technical problems. Let's discuss
+            backend architecture, systems, or new ideas.
+          </p>
+          <div class="hero__actions hero__actions--center">
+            <a
+              class="button button--filled"
+              href="mailto:amine.wardane999@gmail.com"
+              >Send an Email</a
+            >
+            <a
+              class="button button--outline"
+              href="https://github.com/mowardan"
+              target="_blank"
+              rel="noreferrer"
+              >Explore GitHub</a
+            >
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section id="github-contributions" class="reveal" style="text-align: center;">
-      <h2 class="section-title reveal reveal-delay-1">GitHub Contributions</h2>
-      <p class="section-subtitle reveal reveal-delay-2">Live data from my GitHub profile — repos, languages, and recent activity.</p>
-      <div id="github-section" class="reveal reveal-delay-3"></div>
-    </section>
-
-    <section class="contact reveal" id="contact">
-      <div class="contact-box reveal reveal-delay-1">
-        <h2>Let's Engineer Something</h2>
-        <p>
-          I'm actively seeking software engineering internships and opportunities to solve hard technical problems. Let's discuss backend architecture, systems, or new ideas.
-        </p>
-        <div class="buttons" style="justify-content:center; align-items:center;">
-          <a class="btn primary" href="mailto:amine.wardane999@gmail.com">Send an Email</a>
-          <a class="btn secondary" href="https://github.com/mowardan" target="_blank" style="gap: 8px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-              <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/>
+      <footer class="site-footer">
+        <p>© 2026 Mohamed Amine Wardane — Software Engineering Portfolio</p>
+        <div class="socials" aria-label="Social links">
+          <a
+            href="https://github.com/mowardan"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="GitHub"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"
+              />
             </svg>
-            Explore GitHub
+          </a>
+          <a
+            href="https://www.linkedin.com/in/mohamed-amine-wardane-18a79a342/?skipRedirect=true"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="LinkedIn"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"
+              />
+            </svg>
+          </a>
+          <a
+            href="https://discordapp.com/users/mowardan"
+            target="_blank"
+            rel="noreferrer"
+            aria-label="Discord"
+          >
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="currentColor"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"
+              />
+            </svg>
           </a>
         </div>
-      </div>
-    </section>
-
-    <footer>
-      <p>© 2026 Mohamed Amine Wardane — Software Engineering Portfolio</p>
-      
-      <div class="socials">
-        <!-- GitHub Logo -->
-        <a href="https://github.com/mowardan" target="_blank" aria-label="GitHub" style="color: #94a3b8; transition: all 0.3s ease;" onmouseover="this.style.color='#f1f5f9'; this.style.transform='translateY(-3px)'" onmouseout="this.style.color='#94a3b8'; this.style.transform='none'">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 0C5.37 0 0 5.37 0 12c0 5.3 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 21.795 24 17.295 24 12c0-6.63-5.37-12-12-12z"/>
-          </svg>
-        </a>
-        
-        <!-- LinkedIn Logo -->
-        <a href="https://www.linkedin.com/in/mohamed-amine-wardane-18a79a342/?skipRedirect=true" target="_blank" aria-label="LinkedIn" style="color: #94a3b8; transition: all 0.3s ease;" onmouseover="this.style.color='#f1f5f9'; this.style.transform='translateY(-3px)'" onmouseout="this.style.color='#94a3b8'; this.style.transform='none'">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/>
-          </svg>
-        </a>
-
-        <!-- Discord Logo -->
-        <a href="https://discordapp.com/users/mowardan" target="_blank" aria-label="Discord" style="color: #94a3b8; transition: all 0.3s ease;" onmouseover="this.style.color='#f1f5f9'; this.style.transform='translateY(-3px)'" onmouseout="this.style.color='#94a3b8'; this.style.transform='none'">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
-            <path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/>
-          </svg>
-        </a>
-      </div>
-    </footer>
-  </main>
-  
-  <script>
-    (function () {
-      const nav = document.querySelector('nav');
-      const toggle = document.querySelector('.nav-toggle');
-      const links = nav.querySelectorAll('ul li a');
-
-      if (!nav || !toggle) return;
-
-      function setOpen(open) {
-        if (open) {
-          nav.classList.add('nav-open');
-          toggle.setAttribute('aria-expanded', 'true');
-        } else {
-          nav.classList.remove('nav-open');
-          toggle.setAttribute('aria-expanded', 'false');
-        }
-      }
-
-      toggle.addEventListener('click', () => setOpen(!nav.classList.contains('nav-open')));
-
-      links.forEach(l => l.addEventListener('click', () => setOpen(false)));
-
-      window.addEventListener('resize', () => {
-        if (window.innerWidth > 1100) setOpen(false);
-      });
-
-      // --- Scroll Reveal Animations logic ---
-      const revealElements = document.querySelectorAll('.reveal');
-      
-      if (revealElements.length > 0) {
-        const revealOptions = {
-          threshold: 0.15, // trigger when 15% of element is visible
-          rootMargin: "0px 0px -50px 0px" // offset to trigger slightly before it hits bottom
-        };
-
-        const revealObserver = new IntersectionObserver((entries, observer) => {
-          entries.forEach(entry => {
-            if (entry.isIntersecting) {
-              entry.target.classList.add('active');
-              revealObserver.unobserve(entry.target); // Optional: only animate once
-            }
-          });
-        }, revealOptions);
-
-        revealElements.forEach(el => revealObserver.observe(el));
-      }
-      // ----------------------------------------
-    })();
-  </script>
-
-  <script type="module" src="/src/main.js"></script>
-</body>
+      </footer>
+    </main>
+  </body>
 </html>

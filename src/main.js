@@ -1,264 +1,257 @@
-import {
-    Color3,
-    Color4,
-    Engine,
-    FreeCamera,
-    GlowLayer,
-    HemisphericLight,
-    Layer,
-    MeshBuilder,
-    ParticleSystem,
-    PointLight,
-    Scene,
-    StandardMaterial, Texture,
-    Vector3
-} from '@babylonjs/core';
 import bazghoroImg from './bazghoro.jpg';
-import { Dynamic3DText, TextVisibilityController } from './dynamicText3D.js';
-import spaceBg from './hello.jpg';
 import './style.css';
-import { PortfolioTerminal } from './terminal.js';
 import { renderGitHubSection } from './github.js';
+const MOROCCO_TIME_ZONE = 'Africa/Casablanca';
+const HERO_WORDS = ['Developer', 'Designer', 'Creator', 'Builder'];
+const TICKER_LINES = [
+  '$ status: available_for_internships',
+  '$ stack: c/cpp, typescript, docker',
+  '$ focus: systems, backend, product',
+];
 
-const canvas = document.getElementById("bg");
+const reducedMotionQuery = window.matchMedia(
+  '(prefers-reduced-motion: reduce)'
+);
+const mobileQuery = window.matchMedia('(max-width: 720px)');
 
-// Force canvas to match full screen dimensions to fix background sizing
-canvas.width = window.innerWidth;
-canvas.height = window.innerHeight;
+const delay = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
-const engine = new Engine(canvas, true, { preserveDrawingBuffer: true, stencil: true });
-// Ensure high-resolution rendering on MacBook / Retina displays
-engine.setHardwareScalingLevel(1 / window.devicePixelRatio);
+function init() {
+  const nav = document.querySelector('[data-nav]');
+  const tickerTime = document.querySelector('[data-local-time]');
+  const tickerLine = document.querySelector('[data-status-line]');
+  const grid = document.querySelector('.dot-grid');
+  const revealTargets = document.querySelectorAll('[data-reveal]');
+  const heroName = document.querySelector('[data-hero-name]');
+  const typewriter = document.querySelector('[data-typewriter]');
+  const portrait = document.querySelector('[data-portrait-image]');
 
-const createScene = () => {
-    const scene = new Scene(engine);
-    scene.clearColor = new Color4(0, 0, 0, 1);
+  setupNav(nav);
+  setupTicker(tickerTime, tickerLine);
+  setupReveal(revealTargets);
+  setupHeroName(heroName);
+  setupTypewriter(typewriter);
+  setupAmbientGrid(grid);
+  setupHeroPortrait(portrait);
 
-    // Camera
-    const camera = new FreeCamera("camera1", new Vector3(0, 0, -30), scene);
-    camera.setTarget(Vector3.Zero());
+  renderGitHubSection('mowardan');
+}
 
-    // Lights
-    const ambientLight = new HemisphericLight("ambient", new Vector3(0, 1, 0), scene);
-    ambientLight.intensity = 0.5;
+function setupNav(nav) {
+  if (!nav) return;
 
-    const pointLight = new PointLight("point", new Vector3(5, 5, -5), scene);
-    pointLight.intensity = 0.8;
+  const updateNav = () => {
+    nav.classList.toggle('site-nav--scrolled', window.scrollY > 80);
+  };
 
-    // Background Layer (Space Space Theme)
-    const bgLayer = new Layer("bgLayer", spaceBg, scene, true);
+  updateNav();
+  window.addEventListener('scroll', updateNav, { passive: true });
+}
 
-    // Dynamic Starfield
-    for (let i = 0; i < 200; i++) {
-        const star = MeshBuilder.CreateSphere("star", { diameter: 0.3 }, scene);
-        const mat = new StandardMaterial("starMat", scene);
-        mat.emissiveColor = Color3.White();
-        mat.disableLighting = true;
-        star.material = mat;
-        
-        star.position = new Vector3(
-            (Math.random() - 0.5) * 100,
-            (Math.random() - 0.5) * 100,
-            (Math.random() - 0.5) * 60 - 10
-        );
+function setupTicker(timeNode, lineNode) {
+  if (!timeNode || !lineNode) return;
+
+  const timeFormatter = new Intl.DateTimeFormat('en-GB', {
+    timeZone: MOROCCO_TIME_ZONE,
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false,
+  });
+
+  let lineIndex = 0;
+
+  const render = () => {
+    timeNode.textContent = `MA ${timeFormatter.format(new Date())}`;
+    lineNode.textContent = TICKER_LINES[lineIndex];
+    lineIndex = (lineIndex + 1) % TICKER_LINES.length;
+  };
+
+  render();
+  window.setInterval(render, 1000);
+  window.setInterval(() => {
+    lineNode.style.opacity = '0.45';
+    window.setTimeout(() => {
+      lineNode.style.opacity = '1';
+    }, 120);
+  }, 4000);
+}
+
+function setupReveal(targets) {
+  if (!targets.length) return;
+
+  if (!('IntersectionObserver' in window)) {
+    targets.forEach((target) => target.classList.add('is-visible'));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries, io) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        io.unobserve(entry.target);
+      });
+    },
+    {
+      threshold: 0.18,
+      rootMargin: '0px 0px -8% 0px',
+    }
+  );
+
+  targets.forEach((target) => observer.observe(target));
+}
+
+function setupHeroName(heroName) {
+  if (!heroName) return;
+
+  const lines = [...heroName.querySelectorAll('span')];
+  heroName.classList.add('is-ready');
+
+  lines.forEach((line, lineIndex) => {
+    const text = line.textContent || '';
+    line.textContent = '';
+    line.style.setProperty('--line-delay', `${lineIndex * 220}ms`);
+
+    [...text].forEach((char, charIndex) => {
+      const charSpan = document.createElement('span');
+      charSpan.className = 'hero-char';
+      charSpan.style.setProperty('--char-index', String(charIndex));
+      charSpan.textContent = char === ' ' ? '\u00A0' : char;
+      line.appendChild(charSpan);
+    });
+  });
+}
+
+function setupTypewriter(typewriter) {
+  if (!typewriter) return;
+
+  const words = (typewriter.dataset.words || HERO_WORDS.join(','))
+    .split(',')
+    .map((word) => word.trim())
+    .filter(Boolean);
+  const shouldSimplify = reducedMotionQuery.matches || mobileQuery.matches;
+
+  if (!words.length) return;
+
+  if (shouldSimplify) {
+    typewriter.textContent = words[0];
+    return;
+  }
+
+  let cancelled = false;
+  const typeSpeed = 72;
+  const eraseSpeed = 34;
+  const holdTime = 1200;
+
+  const typeWord = async (word) => {
+    for (let index = 1; index <= word.length && !cancelled; index += 1) {
+      typewriter.textContent = word.slice(0, index);
+      await delay(typeSpeed);
+    }
+  };
+
+  const eraseWord = async (word) => {
+    for (let index = word.length; index >= 0 && !cancelled; index -= 1) {
+      typewriter.textContent = word.slice(0, index);
+      await delay(eraseSpeed);
+    }
+  };
+
+  const loop = async () => {
+    while (!cancelled) {
+      for (const word of words) {
+        await typeWord(word);
+        await delay(holdTime);
+        await eraseWord(word);
+      }
+    }
+  };
+
+  typewriter.textContent = '';
+  loop();
+
+  if (reducedMotionQuery.addEventListener) {
+    reducedMotionQuery.addEventListener('change', () => {
+      cancelled = true;
+    });
+  }
+}
+
+function setupAmbientGrid(grid) {
+  if (!grid) return;
+
+  if (reducedMotionQuery.matches) {
+    grid.style.transform = 'translate3d(0, 0, 0)';
+    return;
+  }
+
+  let scrollY = window.scrollY;
+  let frame = 0;
+
+  const updateScroll = () => {
+    scrollY = window.scrollY;
+  };
+
+  const tick = (time) => {
+    frame = time * 0.001;
+    const driftX = Math.sin(frame * 0.22) * 2;
+    const driftY = Math.cos(frame * 0.18) * 2;
+    const parallaxY = scrollY * 0.3;
+    grid.style.transform = `translate3d(${driftX}px, ${parallaxY + driftY}px, 0)`;
+    window.requestAnimationFrame(tick);
+  };
+
+  window.addEventListener('scroll', updateScroll, { passive: true });
+  window.requestAnimationFrame(tick);
+}
+
+function setupHeroPortrait(portrait) {
+  if (!portrait) return;
+
+  portrait.src = bazghoroImg;
+  portrait.alt = 'Mohamed Amine Wardane portrait';
+
+  const hero = portrait.closest('.hero');
+  if (!hero) return;
+
+  const applyMotion = () => {
+    if (reducedMotionQuery.matches) {
+      hero.style.setProperty('--portrait-x', '0px');
+      hero.style.setProperty('--portrait-y', '0px');
+      hero.style.setProperty('--portrait-scale', '1');
+      hero.style.setProperty('--portrait-opacity', '0.34');
+      return;
     }
 
-    // --- BABYLON.JS CINEMATIC DEVELOPER PORTRAIT ---
-    const gl = new GlowLayer("glow", scene);
-    gl.intensity = 0.8;
+    const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+    const viewport =
+      window.innerHeight || document.documentElement.clientHeight || 1;
+    const progress = Math.min(scrollTop / (viewport * 1.15), 1);
+    const mobileFactor = mobileQuery.matches ? 0.72 : 1;
 
-    const portraitTex = new Texture(bazghoroImg, scene);
+    const x = progress * 92 * mobileFactor;
+    const y = progress * 132 * mobileFactor;
+    const scale = 1 - progress * (mobileQuery.matches ? 0.24 : 0.34);
+    const opacity = 0.34 + (1 - progress) * 0.16;
 
-    // 1. The Avatar Cube (Like the first original rectangular block, but fully cinematic)
-    const monolith = MeshBuilder.CreateBox("monolith", { width: 9.5, height: 9.5, depth: 9.5 }, scene);
-    monolith.position = new Vector3(0, 0, -5); 
-    
-    const pbr = new StandardMaterial("monolithMat", scene);
-    pbr.diffuseTexture = portraitTex;
-    pbr.emissiveTexture = portraitTex;
-    pbr.emissiveColor = new Color3(0.05, 0.05, 0.05); // Much dimmer inner glow to prevent washout
-    pbr.specularColor = new Color3(0.3, 0.3, 0.3); // Softer reflections
-    pbr.specularPower = 64;                        
-    monolith.material = pbr;
+    hero.style.setProperty('--portrait-x', `${x.toFixed(1)}px`);
+    hero.style.setProperty('--portrait-y', `${y.toFixed(1)}px`);
+    hero.style.setProperty('--portrait-scale', scale.toFixed(3));
+    hero.style.setProperty('--portrait-opacity', opacity.toFixed(3));
+  };
 
-    // Add High-Tech glowing neon edges to the cube!
-    monolith.enableEdgesRendering();
-    monolith.edgesWidth = 15.0;
-    monolith.edgesColor = new Color4(0.0, 0.0, 0.0, 0.8);
+  applyMotion();
+  window.addEventListener('scroll', applyMotion, { passive: true });
+  window.addEventListener('resize', applyMotion);
 
-    // 2. Focal Portrait Light
-    const plLight = new PointLight("portraitLight", new Vector3(0, 5, -15), scene);
-    plLight.diffuse = new Color3(1, 1, 1);
-    plLight.intensity = 0.3; // Lowered intensity so the picture is clearer
+  if (reducedMotionQuery.addEventListener) {
+    reducedMotionQuery.addEventListener('change', applyMotion);
+  }
+}
 
-    // 3. Ascending Atmospheric Data Sparks (Particle System)
-    const particleSystem = new ParticleSystem("particles", 200, scene);
-    particleSystem.particleTexture = new Texture("https://models.babylonjs.com/flare.png", scene); 
-    
-    particleSystem.emitter = monolith;
-    
-    // Confine particles to just in front and below the cube
-    particleSystem.minEmitBox = new Vector3(-8, -12, -2);
-    particleSystem.maxEmitBox = new Vector3(8, -12, -3);
-    
-    particleSystem.color1 = new Color4(1, 1, 1, 0.8);
-    particleSystem.color2 = new Color4(0.0, 0.0, 0.0, 0.6);
-    particleSystem.colorDead = new Color4(0.0, 0.0, 0.0, 0.0);
-    
-    particleSystem.minSize = 0.05;
-    particleSystem.maxSize = 0.15;
-    
-    particleSystem.minLifeTime = 2.0;
-    particleSystem.maxLifeTime = 6.0;
-    
-    particleSystem.emitRate = 50;
-    
-    particleSystem.direction1 = new Vector3(-0.2, 2.0, 0);
-    particleSystem.direction2 = new Vector3(0.2, 4.0, 0);
-    
-    particleSystem.gravity = new Vector3(0, 0.2, 0);
-    
-    particleSystem.start();
-
-    // --- 3D TEXT RENDERING SYSTEM ---
-    const text3D = new Dynamic3DText(scene, gl);
-    const visibilityController = new TextVisibilityController(scene, camera);
-
-    // Create 3D text for section titles
-    const skillsText = text3D.createGlow3DText(
-      'Skills',
-      new Vector3(-8, 15, -15),
-      2.5,
-      new Color3(0.22, 0.75, 0.95), // Cyan blue
-      'skills-text'
-    );
-
-    const projectsText = text3D.createGlow3DText(
-      'Projects',
-      new Vector3(8, 35, -15),
-      2.5,
-      new Color3(0.4, 0.6, 1), // Indigo
-      'projects-text'
-    );
-
-    const contactText = text3D.createGlow3DText(
-      'Contact',
-      new Vector3(-8, 55, -15),
-      2.5,
-      new Color3(0.6, 0.4, 1), // Purple
-      'contact-text'
-    );
-
-    // Create particle effects around text
-    text3D.createTextParticles(
-      new Vector3(-8, 15, -15),
-      new Color3(0.22, 0.75, 0.95),
-      'skills-particles'
-    );
-
-    text3D.createTextParticles(
-      new Vector3(8, 35, -15),
-      new Color3(0.4, 0.6, 1),
-      'projects-particles'
-    );
-
-    text3D.createTextParticles(
-      new Vector3(-8, 55, -15),
-      new Color3(0.6, 0.4, 1),
-      'contact-particles'
-    );
-
-    // Setup text visibility tracking
-    const textElements = [
-      { element: document.getElementById('skills'), textMesh: skillsText, id: 'skills' },
-      { element: document.getElementById('projects'), textMesh: projectsText, id: 'projects' },
-      { element: document.getElementById('contact'), textMesh: contactText, id: 'contact' },
-    ];
-
-    // --- INTERACTIVITY AND ANIMATIONS ---
-    let lastScrollTop = 0;
-    const navbar = document.querySelector('nav');
-    let floatTime = 0;
-
-    let baseRotationX = 0;
-    let baseRotationY = 0;
-    let baseRotationZ = 0;
-
-    // Mouse Tracking Variables
-    let targetTiltX = 0;
-    let targetTiltY = 0;
-    let currentTiltX = 0;
-    let currentTiltY = 0;
-
-    window.addEventListener('mousemove', (e) => {
-        // Normalize cursor position between -1 and 1
-        targetTiltY = (e.clientX / window.innerWidth) * 2 - 1;
-        // Invert Y so looking "up" tilts the cube properly
-        targetTiltX = (e.clientY / window.innerHeight) * 2 - 1;
-    });
-
-    // Track scroll to update 3D text visibility
-    window.addEventListener('scroll', () => {
-        visibilityController.updateTextVisibility(textElements);
-    });
-
-    // Initial visibility check
-    visibilityController.updateTextVisibility(textElements);
-
-    scene.onBeforeRenderObservable.add(() => {
-        const top = document.documentElement.scrollTop || document.body.scrollTop;
-        const rectTop = document.body.getBoundingClientRect().top;
-
-        if (navbar) {
-            if (top > lastScrollTop && top > 60) {
-                navbar.classList.add('nav-hidden');
-            } else {
-                navbar.classList.remove('nav-hidden');
-            }
-            lastScrollTop = top <= 0 ? 0 : top;
-        }
-
-        // Camera parallax mapping
-        camera.position.z = (rectTop * 0.01) - 30;
-        camera.position.x = (rectTop * 0.0002);
-        
-        // Continuous Base Rotation
-        baseRotationY += engine.getDeltaTime() * 0.0005;
-        baseRotationX += engine.getDeltaTime() * 0.0003;
-        baseRotationZ += engine.getDeltaTime() * 0.0002;
-
-        // Smoothly interpolate current tilt towards target tilt
-        currentTiltX += (targetTiltX - currentTiltX) * 0.05;
-        currentTiltY += (targetTiltY - currentTiltY) * 0.05;
-
-        // Apply base rotation + mouse tilt parallax
-        monolith.rotation.x = baseRotationX + (currentTiltX * 0.8);
-        monolith.rotation.y = baseRotationY + (currentTiltY * 0.8);
-        monolith.rotation.z = baseRotationZ;
-
-        // Cinematic floating up and down
-        floatTime += engine.getDeltaTime() * 0.001 * 1.5;
-        monolith.position.y = Math.sin(floatTime) * 0.6;
-    });
-
-    return scene;
-};
-
-const scene = createScene();
-
-const terminal = new PortfolioTerminal();
-terminal.init();
-
-renderGitHubSection('mowardan');
-
-engine.runRenderLoop(() => {
-    scene.render();
-});
-
-window.addEventListener("resize", () => {
-    // Keep canvas perfectly synced to the screen size when resizing
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-    engine.resize();
-});  
-
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', init, { once: true });
+} else {
+  init();
+}
