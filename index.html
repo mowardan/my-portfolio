@@ -15,6 +15,8 @@
       href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/gsap.min.js" integrity="sha512-NcZdtrT77bJr4STcmsGAESr06BYGE8woZdSdEgqnpyqac7sugNO+Tr4bGwGF3MsnEkGKhU2KL2xh6Ec+BqsaHA==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.13.0/ScrollTrigger.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
     <script type="module" src="/src/main.js"></script>
   </head>
   <body>
@@ -85,6 +87,7 @@
 
           <h1
             class="hero__title"
+            data-title-focus="Wardane"
             data-hero-name
             aria-label="Mohamed Amine Wardane"
           >
@@ -129,7 +132,7 @@
       <section id="skills" class="section section--bordered">
         <div class="section__header reveal" data-reveal style="--delay: 0ms">
           <p class="section__kicker">Skills & Expertise</p>
-          <h2 class="section__title">
+          <h2 class="section__title" data-title-motion="chars" data-title-focus="foundations">
             Building strong foundations in software engineering through
             low-level programming, backend systems, DevOps tools, concurrency,
             and modern web technologies.
@@ -176,7 +179,7 @@
       <section id="projects" class="section section--bordered">
         <div class="section__header reveal" data-reveal style="--delay: 0ms">
           <p class="section__kicker">Featured Projects</p>
-          <h2 class="section__title">
+          <h2 class="section__title" data-title-motion="scrub" data-title-focus="complex">
             Highlighting complex implementations across systems programming,
             server architecture, and applied AI.
           </h2>
@@ -308,7 +311,7 @@
       >
         <div class="section__header reveal" data-reveal style="--delay: 0ms">
           <p class="section__kicker">GitHub Contributions</p>
-          <h2 class="section__title">
+          <h2 class="section__title" data-title-motion="intro" data-title-focus="GitHub">
             Live data from my GitHub profile — repos, languages, and recent
             activity.
           </h2>
@@ -324,7 +327,7 @@
       <section class="section section--bordered contact-section" id="contact">
         <div class="contact-panel reveal" data-reveal style="--delay: 0ms">
           <p class="section__kicker">Contact</p>
-          <h2>Let's Engineer Something</h2>
+          <h2 data-title-motion="closing" data-title-focus="Engineer">Let's Engineer Something</h2>
           <p>
             I'm actively seeking software engineering internships and
             opportunities to solve hard technical problems. Let's discuss

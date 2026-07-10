@@ -16,6 +16,17 @@ const mobileQuery = window.matchMedia('(max-width: 720px)');
 
 const delay = (ms) => new Promise((resolve) => window.setTimeout(resolve, ms));
 
+const TITLE_GRAIN_BASE = 0.03;
+const TITLE_GRAIN_PEAK = 0.045;
+
+function isTitleMotionEnabled() {
+  return (
+    !reducedMotionQuery.matches &&
+    document.documentElement.dataset.titleMotion !== 'off' &&
+    document.body?.dataset.titleMotion !== 'off'
+  );
+}
+
 function init() {
   const nav = document.querySelector('[data-nav]');
   const tickerTime = document.querySelector('[data-local-time]');
@@ -33,6 +44,7 @@ function init() {
   setupTypewriter(typewriter);
   setupAmbientGrid(grid);
   setupHeroPortrait(portrait);
+  setupTitleMotion(heroName);
 
   renderGitHubSection('mowardan');
 }
@@ -94,12 +106,14 @@ function setupReveal(targets) {
       });
     },
     {
-      threshold: 0.18,
-      rootMargin: '0px 0px -8% 0px',
+      threshold: 0.1,
+      rootMargin: '0px 0px -5% 0px',
     }
   );
 
-  targets.forEach((target) => observer.observe(target));
+  targets.forEach((target) => {
+    observer.observe(target);
+  });
 }
 
 function setupHeroName(heroName) {
@@ -121,6 +135,438 @@ function setupHeroName(heroName) {
       line.appendChild(charSpan);
     });
   });
+}
+
+function setupTitleMotion(heroName) {
+  if (!isTitleMotionEnabled()) return;
+  if (!window.gsap || !window.ScrollTrigger) return;
+
+  window.gsap.registerPlugin(window.ScrollTrigger);
+
+  if (heroName) {
+    heroName.classList.add('hero__title--gsap');
+    setupHeroTitleMotion(heroName);
+  }
+
+  const sectionTitles = [...document.querySelectorAll('[data-title-motion]')];
+  const motionTargets = [];
+
+  sectionTitles.forEach((element) => {
+    motionTargets.push({
+      element,
+      mode: element.dataset.titleMotion || 'words',
+      focus: element.dataset.titleFocus || '',
+    });
+  });
+
+  motionTargets.forEach(({ element, mode, focus }) => {
+    if (element?.dataset.titleMotionReady === 'true') return;
+    element.dataset.titleMotionReady = 'true';
+    setupAnimatedTitle(element, mode, focus);
+  });
+}
+
+function setupHeroTitleMotion(heroName) {
+  if (!heroName) return;
+
+  const lines = [...heroName.querySelectorAll(':scope > span')];
+  if (!lines.length) return;
+
+  const lineChars = lines.map((line) => [...line.querySelectorAll('.hero-char')]);
+  const ghost = document.createElement('span');
+  ghost.className = 'title-ghost hero-title-ghost';
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.innerHTML = heroName.innerHTML;
+  heroName.appendChild(ghost);
+
+  window.gsap.set(lines, {
+    opacity: 0,
+    y: 16,
+    scale: 1.06,
+    filter: 'blur(12px)',
+    transformOrigin: '50% 100%',
+    willChange: 'transform, opacity, filter',
+  });
+  window.gsap.set(lineChars.flat(), {
+    opacity: 0,
+    y: 18,
+    scale: 1.04,
+    filter: 'blur(12px)',
+    willChange: 'transform, opacity, filter',
+  });
+  window.gsap.set(ghost, { opacity: 0 });
+
+  const heroTl = window.gsap.timeline({ paused: true });
+  let heroStarted = false;
+  heroTl
+    .to(lines, {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      filter: 'blur(0px)',
+      duration: 1.1,
+      ease: 'power3.out',
+      stagger: 0.12,
+    }, 0)
+    .to(lineChars.flat(), {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      filter: 'blur(0px)',
+      duration: 0.7,
+      ease: 'power3.out',
+      stagger: 0.025,
+    }, 0.08)
+    .to(ghost, { opacity: 0.12, duration: 0.2, ease: 'power2.out' }, 0)
+    .to(ghost, { opacity: 0, duration: 0.65, ease: 'power2.out' }, 0.38)
+    .to(lines[1] || lines[0], {
+      scale: 1.035,
+      y: -2,
+      duration: 0.3,
+      ease: 'power2.out',
+    }, 0.58)
+    .to(lines[1] || lines[0], {
+      scale: 1,
+      y: 0,
+      duration: 0.36,
+      ease: 'power3.out',
+    }, 0.9);
+
+  const playHero = () => {
+    if (heroStarted) return;
+    heroStarted = true;
+    pulseTitleGrain();
+    heroTl.play(0);
+  };
+
+  window.ScrollTrigger.create({
+    trigger: heroName,
+    start: 'top 86%',
+    once: true,
+    onEnter: playHero,
+  });
+
+  if (heroName.getBoundingClientRect().top < window.innerHeight) {
+    window.requestAnimationFrame(playHero);
+  }
+}
+
+function setupAnimatedTitle(element, mode, focus) {
+  if (!element) return;
+
+  const titleState = prepareTitleElement(element, mode);
+  if (!titleState) return;
+
+  const { segments, ghost } = titleState;
+  const focusIndex = getFocusIndex(segments, focus, mode);
+  const scrubMode = mode === 'scrub';
+  const closingMode = mode === 'closing';
+  const introMode = mode === 'intro';
+  const heroMode = mode === 'hero';
+  const baseEase = heroMode ? 'power3.out' : closingMode ? 'expo.out' : 'power3.out';
+  const enterStagger = heroMode ? 0.028 : mode === 'chars' ? 0.022 : 0.038;
+  const enterDuration = heroMode ? 1.18 : closingMode ? 1.45 : introMode ? 1.05 : scrubMode ? 0.95 : 1.02;
+  const blurAmount = heroMode ? 12 : mode === 'chars' ? 10 : 8;
+  const yAmount = heroMode ? 18 : mode === 'chars' ? 14 : 16;
+  const rotateXAmount = mode === 'chars' || heroMode ? 8 : 0;
+
+  const titleTimeline = window.gsap.timeline({ paused: true });
+  const activeState = {
+    opacity: 1,
+    y: 0,
+    filter: 'blur(0px)',
+    scale: 1,
+    rotateX: 0,
+    letterSpacing: 0,
+    ease: baseEase,
+    duration: enterDuration,
+  };
+  const hiddenState = {
+    opacity: 0,
+    y: yAmount,
+    filter: `blur(${blurAmount}px)`,
+    scale: heroMode ? 1.08 : 1.03,
+    rotateX: rotateXAmount,
+    letterSpacing: heroMode ? '0.06em' : '0.04em',
+  };
+  const exitState = {
+    opacity: 0.28,
+    y: heroMode ? -8 : -12,
+    filter: 'blur(10px)',
+    scale: 0.985,
+    rotateX: 0,
+    ease: 'power2.inOut',
+    duration: heroMode ? 0.65 : 0.55,
+  };
+
+  window.gsap.set(ghost, { opacity: 0 });
+
+  if (heroMode) {
+    const lines = segments.map((segment) => segment.node);
+    window.gsap.set(element, { perspective: 1200 });
+    window.gsap.set(lines, { transformOrigin: '50% 100%', willChange: 'transform, opacity, filter' });
+    titleTimeline
+      .to(segments.map((segment) => segment.node), {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        filter: 'blur(0px)',
+        duration: 1.2,
+        ease: 'power3.out',
+        stagger: 0.12,
+      }, 0)
+      .to(segments.flatMap((segment) => segment.chars), {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        filter: 'blur(0px)',
+        duration: 0.72,
+        ease: 'power3.out',
+        stagger: 0.025,
+      }, 0.08)
+      .to(ghost, { opacity: 0.12, duration: 0.28, ease: 'power2.out' }, 0)
+      .to(ghost, { opacity: 0, duration: 0.8, ease: 'power2.out' }, 0.45)
+      .to(segments[1]?.node || segments[0]?.node, {
+        scale: 1.035,
+        y: -2,
+        duration: 0.32,
+        ease: 'power2.out',
+      }, 0.58)
+      .to(segments[1]?.node || segments[0]?.node, {
+        scale: 1,
+        y: 0,
+        duration: 0.38,
+        ease: 'power3.out',
+      }, 0.92);
+
+    window.ScrollTrigger.create({
+      trigger: element,
+      start: 'top 86%',
+      once: true,
+      onEnter: () => {
+        pulseTitleGrain();
+        titleTimeline.play(0);
+      },
+    });
+
+    if (element.getBoundingClientRect().top < window.innerHeight) {
+      window.requestAnimationFrame(() => {
+        pulseTitleGrain();
+        titleTimeline.play(0);
+      });
+    }
+
+    return;
+  }
+
+  const wordNodes = segments.map((segment) => segment.node);
+  const charNodes = segments.flatMap((segment) => segment.chars || []);
+  const revealNodes = mode === 'chars' ? charNodes : wordNodes;
+  const emphasisNode = segments[focusIndex]?.node || revealNodes[Math.min(1, revealNodes.length - 1)];
+  const emphasisTargets = segments[focusIndex]?.chars?.length ? segments[focusIndex].chars : [emphasisNode];
+
+  window.gsap.set(revealNodes, hiddenState);
+
+  const playIn = () => {
+    pulseTitleGrain();
+    window.gsap.killTweensOf([...new Set([...revealNodes, ...emphasisTargets, ghost].filter(Boolean))]);
+    window.gsap.to(revealNodes, {
+      opacity: 1,
+      y: 0,
+      scale: 1,
+      rotateX: 0,
+      filter: 'blur(0px)',
+      duration: enterDuration,
+      ease: baseEase,
+      stagger: enterStagger,
+    });
+
+    window.gsap.to(emphasisTargets, {
+      opacity: 1,
+      y: mode === 'chars' ? -2 : -3,
+      scale: 1.1,
+      duration: enterDuration + 0.28,
+      delay: 0.08,
+      ease: 'power2.out',
+      stagger: 0.02,
+    });
+
+    window.gsap.to(ghost, { opacity: 0.08, duration: 0.18, ease: 'power2.out' });
+    window.gsap.to(ghost, { opacity: 0, duration: 0.7, ease: 'power2.out', delay: 0.18 });
+  };
+
+  const playOut = (velocity = 0) => {
+    window.gsap.killTweensOf([...new Set([...revealNodes, ...emphasisTargets, ghost].filter(Boolean))]);
+    const travel = Math.min(Math.abs(velocity) / 1600, 1);
+    window.gsap.to(revealNodes, {
+      opacity: 0.18,
+      y: heroMode ? -6 : -10,
+      scale: 0.99,
+      filter: `blur(${Math.min(12, 6 + travel * 6)}px)`,
+      duration: 0.45,
+      ease: 'power2.inOut',
+      stagger: enterStagger * 0.7,
+    });
+    window.gsap.to(ghost, {
+      opacity: Math.min(0.16, 0.04 + travel * 0.12),
+      duration: 0.08,
+      ease: 'power1.out',
+    });
+    window.gsap.to(ghost, { opacity: 0, duration: 0.18, ease: 'power2.out', delay: 0.05 });
+  };
+
+  if (scrubMode) {
+    window.gsap.timeline({
+      scrollTrigger: {
+        trigger: element,
+        start: 'top 80%',
+        end: 'bottom 18%',
+        scrub: 0.78,
+        invalidateOnRefresh: true,
+        onUpdate: (self) => updateGhostMotion(ghost, self.getVelocity()),
+        onEnter: pulseTitleGrain,
+        onEnterBack: pulseTitleGrain,
+      },
+    })
+      .to(revealNodes, {
+        opacity: 1,
+        y: 0,
+        scale: 1,
+        rotateX: 0,
+        filter: 'blur(0px)',
+        ease: 'power3.out',
+        stagger: enterStagger,
+      }, 0)
+      .to(emphasisTargets, {
+        scale: 1.1,
+        y: -2,
+        ease: 'power2.out',
+      }, 0.28)
+      .to(revealNodes, {
+        opacity: 0.3,
+        y: -12,
+        scale: 0.99,
+        filter: 'blur(8px)',
+        ease: 'power2.inOut',
+      }, 0.92)
+      .to(emphasisTargets, {
+        scale: 1,
+        y: 0,
+        opacity: 0.36,
+        ease: 'power2.out',
+      }, 0.92);
+    return;
+  }
+
+  window.ScrollTrigger.create({
+    trigger: element,
+    start: 'top 80%',
+    end: 'bottom 20%',
+    onEnter: playIn,
+    onEnterBack: playIn,
+    onLeave: (self) => playOut(self.getVelocity()),
+    onLeaveBack: (self) => playOut(self.getVelocity()),
+    onUpdate: (self) => updateGhostMotion(ghost, self.getVelocity()),
+  });
+
+  if (element.getBoundingClientRect().top < window.innerHeight * 0.9) {
+    playIn();
+  }
+}
+
+function prepareTitleElement(element, mode) {
+  const originalText = (element.textContent || '').replace(/\s+/g, ' ').trim();
+  if (!originalText) return null;
+
+  element.dataset.titleText = originalText;
+  element.setAttribute('aria-label', originalText);
+  element.classList.add('title-motion', `title-motion--${mode}`);
+
+  const fragment = document.createDocumentFragment();
+  const segments = [];
+  const tokenClass = mode === 'chars' ? 'title-segment title-segment--chars' : 'title-segment title-segment--word';
+  const words = originalText.split(' ').filter(Boolean);
+
+  words.forEach((word, wordIndex) => {
+    const node = document.createElement('span');
+    node.className = tokenClass;
+    node.setAttribute('aria-hidden', 'true');
+
+    const chars = [];
+    if (mode === 'chars') {
+      [...word].forEach((char) => {
+        const charNode = document.createElement('span');
+        charNode.className = 'title-char';
+        charNode.setAttribute('aria-hidden', 'true');
+        charNode.textContent = char === ' ' ? '\u00A0' : char;
+        node.appendChild(charNode);
+        chars.push(charNode);
+      });
+    } else {
+      node.textContent = word;
+    }
+
+    fragment.appendChild(node);
+    segments.push({ node, chars });
+
+    if (wordIndex < words.length - 1) {
+      fragment.appendChild(document.createTextNode(' '));
+    }
+  });
+
+  element.textContent = '';
+  element.appendChild(fragment);
+
+  const ghost = element.cloneNode(true);
+  ghost.className = `${element.className} title-ghost`;
+  ghost.setAttribute('aria-hidden', 'true');
+  ghost.removeAttribute('data-title-motion');
+  ghost.removeAttribute('data-title-focus');
+  ghost.removeAttribute('data-title-motion-ready');
+  ghost.querySelectorAll('[aria-hidden]').forEach((node) => node.setAttribute('aria-hidden', 'true'));
+  element.appendChild(ghost);
+
+  return {
+    segments,
+    tokens: mode === 'chars' ? segments.flatMap((segment) => [segment.node, ...segment.chars]) : segments.map((segment) => segment.node),
+    ghost,
+  };
+}
+
+function getFocusIndex(segments, focus, mode) {
+  if (!segments.length) return 0;
+  const normalFocus = (focus || '').toLowerCase();
+
+  if (normalFocus) {
+    const matchIndex = segments.findIndex((segment) => {
+      const text = (segment.node.textContent || '').toLowerCase();
+      return text.includes(normalFocus);
+    });
+
+    if (matchIndex >= 0) return matchIndex;
+  }
+
+  if (mode === 'closing') return segments.length - 1;
+  if (mode === 'intro') return Math.min(1, segments.length - 1);
+  if (mode === 'chars') return Math.floor(segments.length / 2);
+  return 0;
+}
+
+function updateGhostMotion(ghost, velocity) {
+  if (!ghost) return;
+
+  const intensity = Math.min(Math.abs(velocity) / 1800, 1);
+  const opacity = Math.max(0, Math.min(0.16, intensity * 0.16));
+  ghost.style.opacity = opacity.toFixed(3);
+  ghost.style.transform = `translate3d(0, ${Math.min(5, intensity * 5).toFixed(1)}px, 0)`;
+}
+
+function pulseTitleGrain() {
+  document.documentElement.style.setProperty('--title-grain-opacity', String(TITLE_GRAIN_PEAK));
+  window.clearTimeout(pulseTitleGrain._timer);
+  pulseTitleGrain._timer = window.setTimeout(() => {
+    document.documentElement.style.setProperty('--title-grain-opacity', String(TITLE_GRAIN_BASE));
+  }, 260);
 }
 
 function setupTypewriter(typewriter) {

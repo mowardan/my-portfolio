@@ -9,6 +9,31 @@ const LANG_COLORS = {
 };
 
 const GITHUB_TOKEN = import.meta.env.VITE_GITHUB_TOKEN || '';
+const FETCH_TIMEOUT = 8000; // 8 second timeout
+const CACHE_KEY = 'github-portfolio-cache';
+const CACHE_DURATION = 1000 * 60 * 30; // 30 minutes
+
+function getCache() {
+  try {
+    const cached = localStorage.getItem(CACHE_KEY);
+    if (!cached) return null;
+    const { data, timestamp } = JSON.parse(cached);
+    if (Date.now() - timestamp > CACHE_DURATION) return null;
+    console.log('[GitHub] Using cached data');
+    return data;
+  } catch (err) {
+    console.warn('[GitHub] Cache read error:', err.message);
+    return null;
+  }
+}
+
+function setCache(data) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ data, timestamp: Date.now() }));
+  } catch (err) {
+    console.warn('[GitHub] Cache write error:', err.message);
+  }
+}
 
 function fetchOptions() {
   const headers = { Accept: 'application/vnd.github.v3+json' };
@@ -17,21 +42,48 @@ function fetchOptions() {
 }
 
 async function json(url) {
-  const res = await fetch(url, fetchOptions());
-  if (!res.ok) throw new Error(`GitHub API ${res.status}`);
-  return res.json();
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), FETCH_TIMEOUT);
+  
+  try {
+    const res = await fetch(url, { ...fetchOptions(), signal: controller.signal });
+    if (!res.ok) {
+      const error = new Error(`GitHub API ${res.status}`);
+      error.status = res.status;
+      throw error;
+    }
+    return res.json();
+  } catch (err) {
+    if (err.name === 'AbortError') {
+      throw new Error('Request timeout - GitHub API took too long to respond');
+    }
+    throw err;
+  } finally {
+    clearTimeout(timeoutId);
+  }
 }
 
 export async function renderGitHubSection(username = 'mowardan') {
   const root = document.getElementById('github-section');
   if (!root) return;
+  
+  // Check cache first
+  const cached = getCache();
+  if (cached) {
+    root.innerHTML = cached;
+    return;
+  }
+  
   root.innerHTML = '<div class="gh-loading"><span class="gh-spinner"></span>Syncing GitHub...</div>';
 
   try {
+    console.log(`[GitHub] Fetching data for user: ${username}`);
     const [user, repos] = await Promise.all([
       json(`https://api.github.com/users/${username}`),
       json(`https://api.github.com/users/${username}/repos?sort=pushed&per_page=100&type=public`),
     ]);
+    
+    console.log(`[GitHub] Retrieved ${repos.length} repositories`);
 
     repos.sort((a, b) => b.stargazers_count - a.stargazers_count);
     const topRepos = repos.slice(0, 6);
@@ -39,7 +91,10 @@ export async function renderGitHubSection(username = 'mowardan') {
     const reposWithLangs = await Promise.all(
       topRepos.map(async (r) => {
         try { return { ...r, languages: await json(r.languages_url) }; }
-        catch { return { ...r, languages: {} }; }
+        catch (err) { 
+          console.warn(`[GitHub] Failed to fetch languages for ${r.name}:`, err.message);
+          return { ...r, languages: {} }; 
+        }
       })
     );
 
@@ -49,29 +104,49 @@ export async function renderGitHubSection(username = 'mowardan') {
     let recentEvents = [];
 
     if (GITHUB_TOKEN) {
-      try { contribData = await fetchContributionsGraphQL(username); }
-      catch {}
+      try { 
+        console.log('[GitHub] Fetching contributions with GraphQL');
+        contribData = await fetchContributionsGraphQL(username); 
+      }
+      catch (err) {
+        console.warn('[GitHub] Failed to fetch contributions:', err.message);
+      }
     }
 
     if (!contribData) {
       try {
+        console.log('[GitHub] Fetching recent events');
         const events = await json(`https://api.github.com/users/${username}/events?per_page=15`);
         recentEvents = events.filter(e =>
           e.type === 'PushEvent' || e.type === 'PullRequestEvent' ||
           e.type === 'IssuesEvent' || e.type === 'CreateEvent' ||
           e.type === 'ForkEvent'
         ).slice(0, 10);
-      } catch {}
+        console.log(`[GitHub] Retrieved ${recentEvents.length} recent events`);
+      } catch (err) {
+        console.warn('[GitHub] Failed to fetch recent events:', err.message);
+      }
     }
 
-    root.innerHTML = (
+    const html = (
       renderStats(user, totalStars) +
       (contribData ? renderContributionGraph(contribData) : renderRecentActivity(recentEvents)) +
       renderRepos(reposWithLangs) +
       `<a href="https://github.com/${username}" target="_blank" class="btn secondary gh-profile-link">View Full Profile \u2192</a>`
     );
-  } catch {
-    root.innerHTML = `<div class="gh-loading gh-error"><p>Could not load GitHub data.</p><a href="https://github.com/${username}" target="_blank" class="btn secondary">Visit GitHub \u2192</a></div>`;
+    
+    root.innerHTML = html;
+    setCache(html);
+    console.log('[GitHub] Section rendered successfully');
+  } catch (err) {
+    console.error('[GitHub] Error rendering section:', err);
+    const errorMsg = err.message || 'Unknown error';
+    const retryMsg = GITHUB_TOKEN ? 'Check your token.' : 'Try refreshing the page.';
+    root.innerHTML = `<div class="gh-loading gh-error">
+      <p>Could not load GitHub data.</p>
+      <p style="font-size: 12px; color: var(--muted); margin-top: 8px;">${errorMsg} ${retryMsg}</p>
+      <a href="https://github.com/${username}" target="_blank" class="btn secondary" style="margin-top: 12px;">Visit GitHub Profile →</a>
+    </div>`;
   }
 }
 
