@@ -262,8 +262,11 @@ export class PortfolioTerminal {
 
   projects() {
     this.print('Minishell            →  POSIX shell in C', 'normal');
+    this.print('Container Runtime    →  Educational Linux OCI runtime in C', 'normal');
+    this.print('EDRLite macOS        →  Endpoint detection & response agent', 'normal');
     this.print('Inception            →  Docker infrastructure', 'normal');
     this.print('RAG Vector Pipeline  →  LLM retrieval system', 'normal');
+    this.print('Ba3bou3 Platform     →  Interactive 42 learning platform', 'normal');
   }
 
   contact() {
