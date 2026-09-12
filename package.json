@@ -6,9 +6,17 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "lint": "eslint src/",
+    "lint:html": "htmlhint index.html",
+    "lint:fix": "eslint src/ --fix",
+    "ci": "npm run lint && npm run lint:html && npm run build"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.10.0",
+    "globals": "^17.12.0",
+    "htmlhint": "^1.9.2",
     "vite": "^8.1.4"
   },
   "dependencies": {

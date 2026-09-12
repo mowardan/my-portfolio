@@ -55,7 +55,7 @@ async function json(url) {
     return res.json();
   } catch (err) {
     if (err.name === 'AbortError') {
-      throw new Error('Request timeout - GitHub API took too long to respond');
+      throw new Error('Request timeout - GitHub API took too long to respond', { cause: err });
     }
     throw err;
   } finally {
