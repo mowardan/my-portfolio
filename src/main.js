@@ -74,6 +74,11 @@ function renderAppleHelloOverlay() {
   const container = document.getElementById('apple-hello-root');
   if (!container) return;
 
+  if ('scrollRestoration' in history) {
+    history.scrollRestoration = 'manual';
+  }
+  window.scrollTo(0, 0);
+
   if (!appleHelloRoot) {
     appleHelloRoot = createRoot(container);
   }
@@ -85,6 +90,12 @@ function renderAppleHelloOverlay() {
           window.sessionStorage.setItem('hasSeenAppleHello', 'true');
         } catch {
           // ignore session storage unavailability
+        }
+        const aboutSection = document.getElementById('about');
+        if (aboutSection) {
+          aboutSection.scrollIntoView({ behavior: 'instant', block: 'start' });
+        } else {
+          window.scrollTo(0, 0);
         }
       },
     })

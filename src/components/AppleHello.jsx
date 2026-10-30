@@ -13,6 +13,24 @@ export function AppleHello({ onComplete, autoDismissDelay = 800 }) {
 
   const dismiss = useCallback(() => {
     setIsVisible(false);
+
+    // Ensure page returns to top #about section when hello finishes
+    const aboutSection = document.getElementById('about');
+    if (aboutSection) {
+      aboutSection.scrollIntoView({ behavior: 'instant', block: 'start' });
+    } else {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    }
+
+    // Reset URL hash to #about if it was previously pointing elsewhere
+    if (window.location.hash && window.location.hash !== '#about') {
+      try {
+        history.replaceState(null, '', window.location.pathname + window.location.search + '#about');
+      } catch {
+        // ignore history state exceptions
+      }
+    }
+
     if (onComplete) onComplete();
   }, [onComplete]);
 
@@ -27,9 +45,14 @@ export function AppleHello({ onComplete, autoDismissDelay = 800 }) {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [dismiss]);
 
-  // Lock body scroll while intro is playing
+  // Lock body scroll and ensure view is at top while intro is playing
   useEffect(() => {
     if (isVisible) {
+      if ('scrollRestoration' in history) {
+        history.scrollRestoration = 'manual';
+      }
+      window.scrollTo(0, 0);
+
       const prevOverflow = document.body.style.overflow;
       document.body.style.overflow = 'hidden';
       return () => {
