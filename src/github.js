@@ -10,15 +10,39 @@ const LANG_COLORS = {
 
 const GITHUB_TOKEN = import.meta.env.VITE_GITHUB_TOKEN || '';
 const FETCH_TIMEOUT = 8000; // 8 second timeout
-const CACHE_KEY = 'github-portfolio-cache';
+const CACHE_KEY = 'github-portfolio-cache-v6';
 const CACHE_DURATION = 1000 * 60 * 30; // 30 minutes
 
+function clearLegacyCache() {
+  try {
+    const toRemove = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && key.startsWith('github-portfolio-cache') && key !== CACHE_KEY) {
+        toRemove.push(key);
+      }
+    }
+    toRemove.forEach((k) => localStorage.removeItem(k));
+  } catch {
+    // ignore storage restrictions
+  }
+}
+
 function getCache() {
+  clearLegacyCache();
   try {
     const cached = localStorage.getItem(CACHE_KEY);
     if (!cached) return null;
     const { data, timestamp } = JSON.parse(cached);
-    if (Date.now() - timestamp > CACHE_DURATION) return null;
+    if (Date.now() - timestamp > CACHE_DURATION) {
+      localStorage.removeItem(CACHE_KEY);
+      return null;
+    }
+    // Safeguard: invalidate if old activity feed is somehow present
+    if (typeof data === 'string' && (data.includes('Recent Activity') || data.includes('gh-activity'))) {
+      localStorage.removeItem(CACHE_KEY);
+      return null;
+    }
     console.log('[GitHub] Using cached data');
     return data;
   } catch (err) {
@@ -101,36 +125,20 @@ export async function renderGitHubSection(username = 'mowardan') {
     const totalStars = repos.reduce((s, r) => s + r.stargazers_count, 0);
 
     let contribData = null;
-    let recentEvents = [];
 
     if (GITHUB_TOKEN) {
       try { 
         console.log('[GitHub] Fetching contributions with GraphQL');
         contribData = await fetchContributionsGraphQL(username); 
       }
-      catch (err) {
+      catch (err) { 
         console.warn('[GitHub] Failed to fetch contributions:', err.message);
-      }
-    }
-
-    if (!contribData) {
-      try {
-        console.log('[GitHub] Fetching recent events');
-        const events = await json(`https://api.github.com/users/${username}/events?per_page=15`);
-        recentEvents = events.filter(e =>
-          e.type === 'PushEvent' || e.type === 'PullRequestEvent' ||
-          e.type === 'IssuesEvent' || e.type === 'CreateEvent' ||
-          e.type === 'ForkEvent'
-        ).slice(0, 10);
-        console.log(`[GitHub] Retrieved ${recentEvents.length} recent events`);
-      } catch (err) {
-        console.warn('[GitHub] Failed to fetch recent events:', err.message);
       }
     }
 
     const html = (
       renderStats(user, totalStars) +
-      (contribData ? renderContributionGraph(contribData) : renderRecentActivity(recentEvents)) +
+      (contribData ? renderContributionGraph(contribData) : '') +
       renderRepos(reposWithLangs) +
       `<a href="https://github.com/${username}" target="_blank" class="btn secondary gh-profile-link">View Full Profile \u2192</a>`
     );
@@ -248,59 +256,7 @@ function renderContributionGraph(contribData) {
   </div>`;
 }
 
-function renderRecentActivity(events) {
-  if (!events.length) return '';
 
-  const icons = {
-    PushEvent: `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3.25A2.25 2.25 0 013.75 1h8.5a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-8.5A2.25 2.25 0 011.5 13V3.25zM3.75 2.5a.75.75 0 00-.75.75v.5h10v-.5a.75.75 0 00-.75-.75h-8.5zm10 3H3v7.5c0 .414.336.75.75.75h8.5a.75.75 0 00.75-.75v-7.5z"/></svg>`,
-    PullRequestEvent: `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M1.5 3.25a2.25 2.25 0 113 2.122v5.256a2.25 2.25 0 11-1.5 0V5.372A2.25 2.25 0 011.5 3.25zm5.677-.177L9.573.677A.25.25 0 0110 .854V2.5h1A2.5 2.5 0 0113.5 5v5.628a2.251 2.251 0 11-1.5 0V5a1 1 0 00-1-1h-1v1.646a.25.25 0 01-.427.177L7.177 3.427a.25.25 0 010-.354zM3.75 2.5a.75.75 0 100 1.5.75.75 0 000-1.5zM3.75 12a.75.75 0 100 1.5.75.75 0 000-1.5zm8 0a.75.75 0 100 1.5.75.75 0 000-1.5z"/></svg>`,
-    IssuesEvent: `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M8 1.5a6.5 6.5 0 100 13 6.5 6.5 0 000-13zM0 8a8 8 0 1116 0A8 8 0 010 8zm9 3a1 1 0 11-2 0 1 1 0 012 0zm-.25-6.25a.75.75 0 00-1.5 0v3.5a.75.75 0 001.5 0v-3.5z"/></svg>`,
-    CreateEvent: `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M7.75 2a.75.75 0 01.75.75V7h4.25a.75.75 0 010 1.5H8.5v4.25a.75.75 0 01-1.5 0V8.5H2.75a.75.75 0 010-1.5H7V2.75A.75.75 0 017.75 2z"/></svg>`,
-    ForkEvent: `<svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor"><path d="M5 5.372v.878c0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75v-.878a2.25 2.25 0 111.5 0v.878a2.25 2.25 0 01-2.25 2.25h-1.5v2.128a2.251 2.251 0 11-1.5 0V8.5h-1.5A2.25 2.25 0 013.5 6.25v-.878a2.25 2.25 0 111.5 0z"/></svg>`,
-  };
-
-  function formatEvent(e) {
-    switch (e.type) {
-      case 'PushEvent':
-        return `Pushed to <strong>${e.repo.name}</strong>`;
-      case 'PullRequestEvent':
-        return `${e.payload.action === 'opened' ? 'Opened' : e.payload.action === 'closed' && e.payload.pull_request?.merged ? 'Merged' : e.payload.action === 'closed' ? 'Closed' : e.payload.action} PR in <strong>${e.repo.name}</strong>`;
-      case 'IssuesEvent':
-        return `${e.payload.action === 'opened' ? 'Opened' : e.payload.action} issue in <strong>${e.repo.name}</strong>`;
-      case 'CreateEvent':
-        return `Created ${e.payload.ref_type}${e.payload.ref ? ` <em>${e.payload.ref}</em>` : ''} in <strong>${e.repo.name}</strong>`;
-      case 'ForkEvent':
-        return `Forked <strong>${e.repo.name}</strong>`;
-      default:
-        return `Activity in <strong>${e.repo.name}</strong>`;
-    }
-  }
-
-  function timeAgo(dateStr) {
-    const diff = Date.now() - new Date(dateStr).getTime();
-    const mins = Math.floor(diff / 60000);
-    if (mins < 60) return `${mins}m ago`;
-    const hours = Math.floor(mins / 60);
-    if (hours < 24) return `${hours}h ago`;
-    const days = Math.floor(hours / 24);
-    return `${days}d ago`;
-  }
-
-  return `<div class="gh-contrib">
-    <div class="gh-contrib-header">
-      <span>Recent Activity</span>
-    </div>
-    <div class="gh-activity">
-      ${events.map(e => `
-        <a href="https://github.com/${e.repo.name}" target="_blank" class="gh-activity-item">
-          <span class="gh-activity-icon">${icons[e.type] || ''}</span>
-          <span class="gh-activity-msg">${formatEvent(e)}</span>
-          <span class="gh-activity-time">${timeAgo(e.created_at)}</span>
-        </a>
-      `).join('')}
-    </div>
-  </div>`;
-}
 
 function renderRepos(repos) {
   if (!repos.length) return '';

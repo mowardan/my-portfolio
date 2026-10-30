@@ -1,5 +1,10 @@
 import bazghoroImg from './bazghoro.jpg';
 import './style.css';
+import React from 'react';
+import { createRoot } from 'react-dom/client';
+import { BentoGrid } from './components/BentoGrid.jsx';
+import { AppleHello } from './components/AppleHello.jsx';
+import { PortfolioTerminal } from './terminal.js';
 import { renderGitHubSection } from './github.js';
 const MOROCCO_TIME_ZONE = 'Africa/Casablanca';
 const HERO_WORDS = ['Developer', 'Designer', 'Creator', 'Builder'];
@@ -37,6 +42,7 @@ function init() {
   const typewriter = document.querySelector('[data-typewriter]');
   const portrait = document.querySelector('[data-portrait-image]');
 
+  setupAppleHello();
   setupNav(nav);
   setupTicker(tickerTime, tickerLine);
   setupReveal(revealTargets);
@@ -45,8 +51,59 @@ function init() {
   setupAmbientGrid(grid);
   setupHeroPortrait(portrait);
   setupTitleMotion(heroName);
+  setupMaskedTitles();
+
+  const bentoRoot = document.getElementById('projects-bento-root');
+  if (bentoRoot) {
+    createRoot(bentoRoot).render(React.createElement(BentoGrid));
+  }
+
+  try {
+    const term = new PortfolioTerminal();
+    term.init();
+  } catch (_err) {
+    // terminal fallback
+  }
 
   renderGitHubSection('mowardan');
+}
+
+let appleHelloRoot = null;
+
+function renderAppleHelloOverlay() {
+  const container = document.getElementById('apple-hello-root');
+  if (!container) return;
+
+  if (!appleHelloRoot) {
+    appleHelloRoot = createRoot(container);
+  }
+
+  appleHelloRoot.render(
+    React.createElement(AppleHello, {
+      onComplete: () => {
+        try {
+          window.sessionStorage.setItem('hasSeenAppleHello', 'true');
+        } catch {
+          // ignore session storage unavailability
+        }
+      },
+    })
+  );
+}
+
+function setupAppleHello() {
+  renderAppleHelloOverlay();
+
+  window.replayAppleHello = () => {
+    renderAppleHelloOverlay();
+  };
+
+  document.querySelectorAll('[data-replay-hello]').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.replayAppleHello();
+    });
+  });
 }
 
 function setupNav(nav) {
@@ -114,6 +171,60 @@ function setupReveal(targets) {
   targets.forEach((target) => {
     observer.observe(target);
   });
+}
+
+function setupMaskedTitles() {
+  const titles = document.querySelectorAll('.section__title');
+  if (!titles.length) return;
+
+  titles.forEach((title) => {
+    if (reducedMotionQuery.matches) return;
+
+    const rawText = title.textContent.trim().replace(/\s+/g, ' ');
+    if (!rawText) return;
+
+    const words = rawText.split(' ');
+    title.innerHTML = '';
+    title.classList.add('title-masked');
+
+    words.forEach((word, idx) => {
+      const maskWrap = document.createElement('span');
+      maskWrap.className = 'title-mask-wrapper';
+
+      const wordSpan = document.createElement('span');
+      wordSpan.className = 'title-mask-word';
+      wordSpan.textContent = word;
+      wordSpan.style.setProperty('--word-idx', String(idx));
+
+      maskWrap.appendChild(wordSpan);
+      title.appendChild(maskWrap);
+
+      if (idx < words.length - 1) {
+        title.appendChild(document.createTextNode(' '));
+      }
+    });
+  });
+
+  if (!('IntersectionObserver' in window) || reducedMotionQuery.matches) {
+    titles.forEach((t) => t.classList.add('is-revealed'));
+    return;
+  }
+
+  const observer = new IntersectionObserver(
+    (entries, obs) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-revealed');
+        obs.unobserve(entry.target);
+      });
+    },
+    {
+      threshold: 0.15,
+      rootMargin: '0px 0px -30px 0px',
+    }
+  );
+
+  titles.forEach((title) => observer.observe(title));
 }
 
 function setupHeroName(heroName) {
@@ -679,7 +790,7 @@ function setupHeroPortrait(portrait) {
     const x = progress * 92 * mobileFactor;
     const y = progress * 132 * mobileFactor;
     const scale = 1 - progress * (mobileQuery.matches ? 0.24 : 0.34);
-    const opacity = 0.34 + (1 - progress) * 0.16;
+    const opacity = Math.max(0, 0.48 * (1 - progress * 1.35));
 
     hero.style.setProperty('--portrait-x', `${x.toFixed(1)}px`);
     hero.style.setProperty('--portrait-y', `${y.toFixed(1)}px`);

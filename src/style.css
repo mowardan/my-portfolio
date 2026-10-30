@@ -1,3 +1,5 @@
+@import "tailwindcss";
+
 :root {
   --bg: #fafaf8;
   --ink: #0a0a0a;
@@ -261,11 +263,41 @@ body::after {
 
 .section__title {
   margin: 0;
-  font-size: clamp(34px, 5vw, 64px);
-  line-height: 0.98;
-  letter-spacing: -0.06em;
-  font-weight: 800;
-  max-width: 12ch;
+  font-size: clamp(24px, 3.2vw, 38px);
+  line-height: 1.25;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  color: var(--ink);
+  max-width: 48ch;
+}
+
+.title-masked {
+  overflow: visible;
+}
+
+.title-mask-wrapper {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+  line-height: inherit;
+}
+
+.title-mask-word {
+  display: inline-block;
+  transform: translate3d(0, 115%, 0);
+  opacity: 0;
+  will-change: transform, opacity;
+  transition:
+    transform 480ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 360ms ease;
+  transition-delay: calc(var(--word-idx, 0) * 18ms);
+}
+
+.title-masked.is-revealed .title-mask-word {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
 }
 
 .title-motion {

@@ -3,6 +3,8 @@ export class PortfolioTerminal {
     this.history = [];
     this.historyIndex = -1;
     this.isOpen = false;
+    this.isMaximized = false;
+    this.isMinimized = false;
     this.commands = {
       help:     () => this.showHelp(),
       whoami:   () => this.whoami(),
@@ -34,17 +36,21 @@ export class PortfolioTerminal {
 
       <section id="interactive-terminal" class="tp-panel" aria-hidden="true">
         <div class="tp-chrome">
-          <div class="tp-dots">
-            <span class="tp-dot tp-dot--red"></span>
-            <span class="tp-dot tp-dot--yellow"></span>
-            <span class="tp-dot tp-dot--green"></span>
+          <div class="tp-dots" role="group" aria-label="Window controls">
+            <button class="tp-dot tp-dot--red" id="term-btn-close" aria-label="Close" title="Close (ESC)">
+              <svg viewBox="0 0 10 10" fill="none"><line x1="2" y1="2" x2="8" y2="8"></line><line x1="8" y1="2" x2="2" y2="8"></line></svg>
+            </button>
+            <button class="tp-dot tp-dot--yellow" id="term-btn-minimize" aria-label="Minimize" title="Minimize">
+              <svg viewBox="0 0 10 10" fill="none"><line x1="1.5" y1="5" x2="8.5" y2="5"></line></svg>
+            </button>
+            <button class="tp-dot tp-dot--green" id="term-btn-maximize" aria-label="Zoom" title="Full Screen">
+              <svg viewBox="0 0 10 10" fill="none"><path d="M7 1h2v2M9 1L5.5 4.5M3 9H1V7M1 9l3.5-3.5"></path></svg>
+            </button>
           </div>
           <span class="tp-title">
-            <span class="tp-title-accent">/</span>portfolio
+            <span class="tp-title-accent">amine@portfolio</span>: ~ — zsh
           </span>
-          <button class="tp-close" id="terminal-close" aria-label="Close terminal">
-            <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2 2l8 8M10 2L2 10" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
-          </button>
+          <div class="tp-chrome-spacer" aria-hidden="true"></div>
         </div>
 
         <div class="tp-body">
@@ -80,15 +86,28 @@ export class PortfolioTerminal {
       </section>
     `);
 
-    const input    = document.getElementById('terminal-input');
-    const launcher = document.getElementById('terminal-launcher');
-    const closer   = document.getElementById('terminal-close');
-    const overlay  = document.getElementById('terminal-overlay');
+    const input       = document.getElementById('terminal-input');
+    const launcher    = document.getElementById('terminal-launcher');
+    const btnClose    = document.getElementById('term-btn-close');
+    const btnMinimize = document.getElementById('term-btn-minimize');
+    const btnMaximize = document.getElementById('term-btn-maximize');
+    const overlay     = document.getElementById('terminal-overlay');
 
-    if (!input || !launcher || !closer || !overlay) return;
+    if (!input || !launcher || !overlay) return;
 
-    launcher.addEventListener('click', () => this.open());
-    closer.addEventListener('click',   () => this.close());
+    launcher.addEventListener('click', () => {
+      if (this.isMinimized) {
+        this.restore();
+      } else if (this.isOpen) {
+        this.close();
+      } else {
+        this.open();
+      }
+    });
+
+    if (btnClose)    btnClose.addEventListener('click',    () => this.close());
+    if (btnMinimize) btnMinimize.addEventListener('click', () => this.minimize());
+    if (btnMaximize) btnMaximize.addEventListener('click', () => this.toggleMaximize());
     overlay.addEventListener('click',  () => this.close());
 
     document.addEventListener('keydown', (e) => {
@@ -176,6 +195,10 @@ export class PortfolioTerminal {
   }
 
   open() {
+    if (this.isMinimized) {
+      this.restore();
+      return;
+    }
     const panel   = document.getElementById('interactive-terminal');
     const overlay = document.getElementById('terminal-overlay');
     const input   = document.getElementById('terminal-input');
@@ -185,6 +208,7 @@ export class PortfolioTerminal {
       document.documentElement.style.overflow = 'hidden';
     }
 
+    panel.classList.remove('tp-panel--minimized');
     panel.classList.add('tp-panel--open');
     overlay.classList.add('tp-overlay--open');
     panel.setAttribute('aria-hidden', 'false');
@@ -192,16 +216,19 @@ export class PortfolioTerminal {
     panel.setAttribute('aria-modal', 'true');
     overlay.setAttribute('aria-hidden', 'false');
     this.isOpen = true;
+    this.isMinimized = false;
 
     setTimeout(() => input.focus(), 240);
   }
 
   close() {
-    const panel   = document.getElementById('interactive-terminal');
-    const overlay = document.getElementById('terminal-overlay');
+    const panel    = document.getElementById('interactive-terminal');
+    const overlay  = document.getElementById('terminal-overlay');
+    const launcher = document.getElementById('terminal-launcher');
     if (!panel || !overlay) return;
 
     panel.classList.remove('tp-panel--open');
+    panel.classList.remove('tp-panel--minimized');
     overlay.classList.remove('tp-overlay--open');
     panel.removeAttribute('role');
     panel.removeAttribute('aria-modal');
@@ -209,6 +236,57 @@ export class PortfolioTerminal {
     overlay.setAttribute('aria-hidden', 'true');
     document.documentElement.style.overflow = '';
     this.isOpen = false;
+    this.isMinimized = false;
+    if (launcher) launcher.classList.remove('tp-launcher--active-session');
+  }
+
+  minimize() {
+    const panel    = document.getElementById('interactive-terminal');
+    const overlay  = document.getElementById('terminal-overlay');
+    const launcher = document.getElementById('terminal-launcher');
+    if (!panel) return;
+
+    this.isMinimized = true;
+    panel.classList.add('tp-panel--minimized');
+    if (overlay) overlay.classList.remove('tp-overlay--open');
+    if (launcher) {
+      launcher.classList.add('tp-launcher--active-session');
+      launcher.setAttribute('aria-label', 'Restore terminal (minimized)');
+    }
+    document.documentElement.style.overflow = '';
+  }
+
+  restore() {
+    const panel    = document.getElementById('interactive-terminal');
+    const overlay  = document.getElementById('terminal-overlay');
+    const launcher = document.getElementById('terminal-launcher');
+    const input    = document.getElementById('terminal-input');
+    if (!panel) return;
+
+    this.isMinimized = false;
+    panel.classList.remove('tp-panel--minimized');
+    panel.classList.add('tp-panel--open');
+    if (overlay) overlay.classList.add('tp-overlay--open');
+    if (launcher) {
+      launcher.classList.remove('tp-launcher--active-session');
+      launcher.setAttribute('aria-label', 'Close terminal');
+    }
+    this.isOpen = true;
+    setTimeout(() => input?.focus(), 200);
+  }
+
+  toggleMaximize() {
+    const panel = document.getElementById('interactive-terminal');
+    const input = document.getElementById('terminal-input');
+    if (!panel) return;
+
+    this.isMaximized = !this.isMaximized;
+    panel.classList.toggle('tp-panel--maximized', this.isMaximized);
+    const maxBtn = document.getElementById('term-btn-maximize');
+    if (maxBtn) {
+      maxBtn.setAttribute('title', this.isMaximized ? 'Restore Size' : 'Zoom / Full Screen');
+    }
+    setTimeout(() => input?.focus(), 150);
   }
 
   run(raw) {
@@ -388,27 +466,31 @@ export class PortfolioTerminal {
   display: flex;
   flex-direction: column;
   position: fixed;
-  right: max(12px, env(safe-area-inset-right, 0px) + 8px);
+  right: max(16px, env(safe-area-inset-right, 0px) + 8px);
   bottom: max(84px, env(safe-area-inset-bottom, 0px) + 76px);
   z-index: 1501;
-  width: min(540px, calc(100vw - 24px));
+  width: min(560px, calc(100vw - 24px));
   height: min(480px, calc(100vh - 180px));
   background: var(--tp-bg);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
+  backdrop-filter: blur(28px) saturate(1.5);
+  -webkit-backdrop-filter: blur(28px) saturate(1.5);
   border: 1px solid var(--tp-border);
   border-radius: var(--tp-radius);
   box-shadow:
-    0 32px 80px rgba(0, 0, 0, 0.12),
-    0 8px 24px rgba(0, 0, 0, 0.06),
+    0 32px 80px rgba(0, 0, 0, 0.14),
+    0 8px 24px rgba(0, 0, 0, 0.08),
     0 0 0 1px rgba(0, 0, 0, 0.06) inset;
   overflow: hidden;
   opacity: 0;
-  transform: translateY(12px) scale(0.97);
+  transform: translateY(14px) scale(0.97);
   pointer-events: none;
   transition:
-    opacity 260ms cubic-bezier(.15,.7,.3,1),
-    transform 320ms cubic-bezier(.15,.7,.3,1);
+    opacity 240ms cubic-bezier(.15,.7,.3,1),
+    transform 280ms cubic-bezier(.15,.7,.3,1),
+    width 300ms cubic-bezier(.16,1,.3,1),
+    height 300ms cubic-bezier(.16,1,.3,1),
+    right 300ms cubic-bezier(.16,1,.3,1),
+    bottom 300ms cubic-bezier(.16,1,.3,1);
 }
 
 #interactive-terminal.tp-panel--open {
@@ -417,40 +499,142 @@ export class PortfolioTerminal {
   pointer-events: auto;
 }
 
+#interactive-terminal.tp-panel--maximized {
+  width: min(1040px, calc(100vw - 32px)) !important;
+  height: min(720px, calc(100vh - 80px)) !important;
+  right: 50% !important;
+  bottom: 50% !important;
+  transform: translate(50%, 50%) scale(1) !important;
+  border-radius: 16px;
+  box-shadow:
+    0 40px 100px rgba(0, 0, 0, 0.24),
+    0 16px 36px rgba(0, 0, 0, 0.12),
+    0 0 0 1px rgba(0, 0, 0, 0.08) inset;
+}
+
+#interactive-terminal.tp-panel--minimized {
+  opacity: 0 !important;
+  transform: translateY(60px) scale(0.25) !important;
+  transform-origin: bottom right;
+  pointer-events: none !important;
+  transition: opacity 220ms ease, transform 260ms cubic-bezier(.4, 0, .2, 1) !important;
+}
+
+.tp-launcher--active-session {
+  box-shadow: 0 0 0 3px rgba(40, 200, 64, 0.35), 0 8px 24px rgba(0, 0, 0, 0.15) !important;
+  border-color: #28c840 !important;
+}
+
+.tp-launcher--active-session::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #febc2e;
+  border: 1.5px solid white;
+}
+
 /* ─── Chrome Bar ──────────────────────────────── */
 .tp-chrome {
   flex-shrink: 0;
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 12px;
-  padding: 14px var(--tp-pad) 10px;
+  padding: 12px var(--tp-pad) 10px;
   user-select: none;
   position: relative;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
 }
 
 .tp-dots {
   display: flex;
+  align-items: center;
   gap: 8px;
   flex-shrink: 0;
+  z-index: 2;
 }
 
 .tp-dot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  transition: filter 160ms ease;
+  border: 0.5px solid rgba(0, 0, 0, 0.15);
+  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+  background: transparent;
+  transition: transform 120ms ease, filter 120ms ease;
 }
-.tp-dot--red    { background: #ff5f57; }
-.tp-dot--yellow { background: #febc2e; }
-.tp-dot--green  { background: #28c840; }
+
+.tp-dot svg {
+  width: 7px;
+  height: 7px;
+  opacity: 0;
+  transition: opacity 120ms ease;
+  pointer-events: none;
+}
+
+.tp-dots:hover .tp-dot svg,
+.tp-dot:focus-visible svg {
+  opacity: 0.85;
+}
+
+.tp-dot:hover svg {
+  opacity: 1;
+}
+
+.tp-dot:active {
+  transform: scale(0.9);
+  filter: brightness(0.85);
+}
+
+.tp-dot--red {
+  background: #ff5f57;
+  border-color: #e0443e;
+}
+.tp-dot--red svg {
+  stroke: #4d0000;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+}
+
+.tp-dot--yellow {
+  background: #febc2e;
+  border-color: #dea123;
+}
+.tp-dot--yellow svg {
+  stroke: #5c3b00;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.tp-dot--green {
+  background: #28c840;
+  border-color: #1aab2e;
+}
+.tp-dot--green svg {
+  stroke: #003800;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+}
 
 .tp-title {
   flex: 1;
   text-align: center;
   font: 600 0.75rem/1 var(--tp-font);
-  letter-spacing: 0.12em;
+  letter-spacing: 0.04em;
   color: var(--tp-muted);
-  text-transform: lowercase;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -460,23 +644,9 @@ export class PortfolioTerminal {
   margin-right: 2px;
 }
 
-.tp-close {
+.tp-chrome-spacer {
+  width: 52px;
   flex-shrink: 0;
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
-  background: transparent;
-  border: 0;
-  border-radius: 6px;
-  color: var(--tp-subtle);
-  cursor: pointer;
-  touch-action: manipulation;
-  transition: background 140ms ease, color 140ms ease;
-}
-.tp-close:hover {
-  background: rgba(255, 82, 82, 0.12);
-  color: var(--tp-red);
 }
 
 /* ─── Body / Output ───────────────────────────── */
