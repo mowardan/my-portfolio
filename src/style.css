@@ -15,8 +15,12 @@
   --page-pad: clamp(20px, 4vw, 48px);
   --nav-h: 34px;
   --nav-gap: 14px;
-  --radius: 8px;
-  --radius-lg: 14px;
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 2px;
+  --radius-lg: 2px;
+  --radius-full: 9999px;
+  --radius: var(--radius-none);
   --font-sans: 'Inter Tight', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', 'IBM Plex Mono', monospace;
 }
@@ -160,7 +164,7 @@ body::after {
   z-index: 900;
   border: 1px solid transparent;
   border-bottom-color: transparent;
-  border-radius: 14px;
+  border-radius: var(--radius-none);
   background: rgba(250, 250, 248, 0.64);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -384,7 +388,7 @@ body::after {
   content: '';
   position: absolute;
   inset: -12px;
-  border-radius: 22px;
+  border-radius: var(--radius-none);
   background: rgba(250, 250, 248, 0.18);
   filter: blur(16px);
 }
@@ -397,7 +401,7 @@ body::after {
   height: auto;
   aspect-ratio: 3 / 4;
   object-fit: cover;
-  border-radius: 18px;
+  border-radius: var(--radius-none);
   box-shadow: 0 20px 50px rgba(10, 10, 10, 0.12);
 }
 
@@ -414,7 +418,7 @@ body::after {
   margin-bottom: 22px;
   padding: 9px 14px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-none);
   background: rgba(255, 255, 255, 0.72);
   box-shadow: var(--shadow-inset);
   font-family: var(--font-mono);
@@ -494,7 +498,7 @@ body::after {
   justify-content: center;
   min-height: 44px;
   padding: 0 18px;
-  border-radius: 10px;
+  border-radius: var(--radius-none);
   border: 1px solid var(--border);
   text-decoration: none;
   font-family: var(--font-mono);
@@ -654,7 +658,7 @@ body::after {
   min-height: 28px;
   padding: 0 10px;
   border: 1px solid var(--border);
-  border-radius: 999px;
+  border-radius: var(--radius-none);
   background: rgba(255, 255, 255, 0.72);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -715,7 +719,7 @@ body::after {
 .gh-loading.gh-error {
   border: 1px solid rgba(220, 38, 38, 0.3);
   background: rgba(220, 38, 38, 0.05);
-  border-radius: 12px;
+  border-radius: var(--radius-none);
 }
 
 .gh-loading.gh-error p {
@@ -747,7 +751,7 @@ body::after {
 .gh-stat {
   padding: 18px 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-none);
   background: rgba(255, 255, 255, 0.72);
   text-align: center;
 }
@@ -772,7 +776,7 @@ body::after {
   margin-bottom: 18px;
   padding: 18px;
   border: 1px solid var(--border);
-  border-radius: 14px;
+  border-radius: var(--radius-none);
   background: rgba(255, 255, 255, 0.82);
 }
 
@@ -798,7 +802,7 @@ body::after {
   display: inline-block;
   width: 12px;
   height: 12px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
   border: 1px solid transparent;
 }
 
@@ -873,7 +877,7 @@ body::after {
   align-items: center;
   padding: 14px 16px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-none);
   background: rgba(255, 255, 255, 0.72);
   color: var(--ink);
   text-decoration: none;
@@ -916,7 +920,7 @@ body::after {
   display: block;
   padding: 18px;
   border: 1px solid var(--border);
-  border-radius: 12px;
+  border-radius: var(--radius-none);
   background: rgba(255, 255, 255, 0.8);
   color: var(--ink);
   text-decoration: none;
@@ -986,7 +990,7 @@ body::after {
   gap: 4px;
   margin-top: 14px;
   overflow: hidden;
-  border-radius: 999px;
+  border-radius: var(--radius-none);
   background: var(--border);
 }
 
@@ -1063,7 +1067,7 @@ body::after {
   align-items: center;
   justify-content: center;
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: var(--radius-none);
   color: var(--ink);
   background: rgba(255, 255, 255, 0.7);
   transition:

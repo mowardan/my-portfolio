@@ -339,6 +339,7 @@ export class PortfolioTerminal {
   }
 
   projects() {
+    this.print('ft_transcendence     →  Full-stack secure file sharing (125/100)', 'normal');
     this.print('Minishell            →  POSIX shell in C', 'normal');
     this.print('Container Runtime    →  Educational Linux OCI runtime in C', 'normal');
     this.print('EDRLite macOS        →  Endpoint detection & response agent', 'normal');
@@ -505,7 +506,7 @@ export class PortfolioTerminal {
   right: 50% !important;
   bottom: 50% !important;
   transform: translate(50%, 50%) scale(1) !important;
-  border-radius: 16px;
+  border-radius: 0px;
   box-shadow:
     0 40px 100px rgba(0, 0, 0, 0.24),
     0 16px 36px rgba(0, 0, 0, 0.12),
@@ -684,7 +685,7 @@ export class PortfolioTerminal {
 }
 .tp-output::-webkit-scrollbar-thumb {
   background: rgba(0, 0, 0, 0.12);
-  border-radius: 99px;
+  border-radius: 0px;
 }
 .tp-output::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 0, 0, 0.2);
@@ -752,7 +753,7 @@ export class PortfolioTerminal {
   padding: 10px 14px;
   background: rgba(0, 0, 0, 0.03);
   border: 1px solid var(--tp-border);
-  border-radius: 10px;
+  border-radius: 0px;
   transition:
     border-color 200ms ease,
     box-shadow 200ms ease;
@@ -875,7 +876,7 @@ export class PortfolioTerminal {
     width: 100%;
     max-width: 100%;
     height: var(--tp-mobile-height, 70vh) !important;
-    border-radius: var(--tp-radius) var(--tp-radius) 0 0;
+    border-radius: 0px;
     border-bottom: none;
     transform: translateY(24px) scale(1);
     box-shadow:
@@ -899,7 +900,7 @@ export class PortfolioTerminal {
     transform: translateX(-50%);
     width: 36px;
     height: 4px;
-    border-radius: 99px;
+    border-radius: 0px;
     background: rgba(0, 0, 0, 0.12);
   }
 

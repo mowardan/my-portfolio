@@ -6,6 +6,7 @@ import {
   Layers,
   Box,
   Cpu,
+  Lock,
   ExternalLink,
   ChevronRight,
   X,
@@ -25,6 +26,83 @@ function GithubIcon({ className = 'w-4 h-4' }) {
 }
 
 const PROJECTS = [
+  {
+    id: 'ft-transcendence',
+    categoryLabel: 'FULL-STACK WEB APPLICATION · 42 COMMON CORE',
+    title: 'ft_transcendence — Secure File Sharing',
+    tagline: 'Containerized multi-user file sharing platform with OAuth2, TOTP 2FA, WAF, and Vault.',
+    description:
+      'A full-stack web application developed collaboratively as the final project of the 42 Common Core at 1337 Coding School. Built with a React + TypeScript SPA, an Express + PostgreSQL backend, an Nginx/ModSecurity WAF reverse proxy over HTTPS, HashiCorp Vault AppRole secrets management, and a documented Public API.',
+    tech: [
+      'React',
+      'TypeScript',
+      'Tailwind CSS',
+      'Express',
+      'PostgreSQL',
+      'Docker',
+      'Nginx / WAF',
+      'Vault',
+      'i18n / RTL',
+    ],
+    github: 'https://github.com/mowardan/ft_transcendence',
+    live: null,
+    icon: Lock,
+    colSpan: 'lg:col-span-12',
+    badge: '125/100 · Final 42 Project',
+    meta: [
+      '1337 Coding School (42 Network)',
+      'Final Evaluation: 125/100',
+      '~245 Hours · Team of 4',
+    ],
+    architecture: {
+      type: 'Full-Stack Security & Service Architecture',
+      steps: [
+        {
+          label: 'Edge & WAF Gateway',
+          detail: 'Nginx reverse proxy with ModSecurity WAF, TLS termination, and rate limiting',
+        },
+        {
+          label: 'React + TypeScript SPA',
+          detail: '14-page responsive interface with i18n (EN/FR/AR + RTL) and shared apiRequest<T>() client',
+        },
+        {
+          label: 'Express + PostgreSQL API',
+          detail: 'RESTful backend with Google OAuth 2.0, TOTP 2FA, 512 MiB storage quota, and Public API keys',
+        },
+        {
+          label: 'Secrets & Observability',
+          detail: 'HashiCorp Vault AppRole integration, Prometheus/Grafana monitoring, and automated backups',
+        },
+      ],
+      features: [
+        'Email/password auth, email verification, password reset, Google OAuth 2.0, and TOTP 2FA',
+        'File upload, preview, rename, download, and deletion with backend-enforced 512 MiB user quota',
+        'Controlled recipient-based file sharing with view-only permissions and expiration timestamps',
+        'User-scoped Public API keys with one-time reveal modal and interactive /api-docs page',
+        'Full English, French, and Arabic localization with automatic dir="rtl" layout mirroring',
+      ],
+      contributions: [
+        'Built the React + TypeScript frontend across 14 pages (Dashboard, Files, Shared Files, Profile, Settings, Auth/2FA, API Docs, Legal)',
+        'Designed and implemented the reusable UI component library (Button, Input, Modal, FileCard, FileUpload, Header, Sidebar, LanguageSwitcher)',
+        'Implemented frontend API integration via apiRequest<T>(), authService.ts, fileService.ts, and userService.ts',
+        'Built the i18n system (EN/FR/AR) with dynamic document language/direction updates and RTL-aware layouts',
+      ],
+      challenges: [
+        {
+          challenge: 'Protecting generated API keys in the browser',
+          solution: 'Implemented a one-time key-reveal modal in Settings.tsx so raw keys are never retained in browser storage.',
+        },
+        {
+          challenge: 'Consistent multilingual & RTL presentation',
+          solution: 'Synced i18next dictionaries with dynamic dir="rtl" switching and mirrored navigation, forms, and dialogs.',
+        },
+        {
+          challenge: 'Unified API error & cookie handling',
+          solution: 'Centralized credentialed requests, response parsing, and error normalization in a typed apiRequest<T>() helper.',
+        },
+      ],
+    },
+  },
   {
     id: 'linux-container',
     categoryLabel: 'SYSTEMS / KERNEL',
@@ -242,14 +320,14 @@ export function BentoGrid() {
               key={project.id}
               onMouseMove={(e) => handleMouseMove(e, project.id)}
               onClick={() => setSelectedProject(project)}
-              className={`group relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden cursor-pointer transition-all duration-300 ${project.colSpan} bg-white border border-zinc-200/90 hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-1`}
+              className={`group relative rounded-none p-6 sm:p-7 flex flex-col justify-between overflow-hidden cursor-pointer transition-all duration-300 ${project.colSpan} bg-white border border-zinc-200/90 hover:border-indigo-500/50 hover:shadow-xl hover:shadow-indigo-500/10 hover:-translate-y-1`}
               style={{
                 boxShadow: '0 1px 3px rgba(0,0,0,0.03), 0 12px 28px -10px rgba(0,0,0,0.05)',
               }}
             >
               {/* Radial Cursor Spotlight Glow */}
               <div
-                className="pointer-events-none absolute -inset-px rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                className="pointer-events-none absolute -inset-px rounded-none opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                 style={{
                   background: `radial-gradient(550px circle at ${pos.x}px ${pos.y}px, rgba(67, 56, 202, 0.08), transparent 75%)`,
                 }}
@@ -269,7 +347,7 @@ export function BentoGrid() {
               <div className="relative z-10">
                 <div className="flex items-center justify-between gap-2 mb-3.5">
                   <div className="flex items-center gap-2">
-                    <div className="w-8 h-8 rounded-lg bg-zinc-100/90 border border-zinc-200/70 flex items-center justify-center text-zinc-800 group-hover:text-indigo-600 group-hover:border-indigo-200 transition-colors">
+                    <div className="w-8 h-8 rounded-none bg-zinc-100/90 border border-zinc-200/70 flex items-center justify-center text-zinc-800 group-hover:text-indigo-600 group-hover:border-indigo-200 transition-colors">
                       <Icon className="w-4 h-4" />
                     </div>
                     <span className="text-[11px] font-mono font-semibold tracking-wider text-zinc-500 uppercase">
@@ -277,7 +355,7 @@ export function BentoGrid() {
                     </span>
                   </div>
 
-                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-mono font-medium tracking-tight bg-zinc-100 text-zinc-700 border border-zinc-200/60 group-hover:bg-indigo-50 group-hover:text-indigo-700 group-hover:border-indigo-100 transition-colors">
+                  <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-none text-[10px] font-mono font-medium tracking-tight bg-zinc-100 text-zinc-700 border border-zinc-200/60 group-hover:bg-indigo-50 group-hover:text-indigo-700 group-hover:border-indigo-100 transition-colors">
                     {project.badge}
                   </span>
                 </div>
@@ -290,9 +368,56 @@ export function BentoGrid() {
                   {project.tagline}
                 </p>
 
+                {/* Architecture & Achievement Preview for ft_transcendence */}
+                {project.id === 'ft-transcendence' && (
+                  <div className="my-4 space-y-3">
+                    {project.meta && (
+                      <div className="flex flex-wrap items-center gap-2">
+                        {project.meta.map((item) => (
+                          <span
+                            key={item}
+                            className="inline-flex items-center px-2.5 py-1 rounded-[2px] text-[11px] font-mono bg-indigo-50/80 text-indigo-700 border border-indigo-200/70 font-medium"
+                          >
+                            {item}
+                          </span>
+                        ))}
+                      </div>
+                    )}
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      <div className="p-3 rounded-none bg-zinc-50/90 border border-zinc-200/80">
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-indigo-600 font-semibold block mb-1">
+                          Frontend (My Focus)
+                        </span>
+                        <p className="text-xs font-semibold text-zinc-900">React + TypeScript SPA</p>
+                        <p className="text-[11px] text-zinc-600 mt-0.5 leading-relaxed">
+                          14 pages, reusable UI kit, EN/FR/AR i18n &amp; RTL mirroring
+                        </p>
+                      </div>
+                      <div className="p-3 rounded-none bg-zinc-50/90 border border-zinc-200/80">
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 font-semibold block mb-1">
+                          Backend &amp; Auth
+                        </span>
+                        <p className="text-xs font-semibold text-zinc-900">Express + PostgreSQL</p>
+                        <p className="text-[11px] text-zinc-600 mt-0.5 leading-relaxed">
+                          Google OAuth 2.0, TOTP 2FA, 512 MiB quota, Public API
+                        </p>
+                      </div>
+                      <div className="p-3 rounded-none bg-zinc-50/90 border border-zinc-200/80">
+                        <span className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 font-semibold block mb-1">
+                          Security &amp; Infra
+                        </span>
+                        <p className="text-xs font-semibold text-zinc-900">Nginx WAF + Vault</p>
+                        <p className="text-[11px] text-zinc-600 mt-0.5 leading-relaxed">
+                          ModSecurity TLS proxy, AppRole secrets, Grafana/Prometheus
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
                 {/* Real terminal output for Linux Container Runtime (myrun) */}
                 {project.id === 'linux-container' && (
-                  <div className="my-4 p-4 rounded-xl bg-zinc-950 text-zinc-300 font-mono text-xs border border-zinc-800/90 shadow-inner overflow-hidden">
+                  <div className="my-4 p-4 rounded-none bg-zinc-950 text-zinc-300 font-mono text-xs border border-zinc-800/90 shadow-inner overflow-hidden">
                     <div className="flex items-center justify-between pb-2.5 mb-2.5 border-b border-zinc-800 text-[11px] text-zinc-400">
                       <span className="flex items-center gap-1.5">
                         <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -325,7 +450,7 @@ export function BentoGrid() {
 
                 {/* Mini Telemetry visual for EDRLite macOS */}
                 {project.id === 'edrlite' && (
-                  <div className="my-3.5 p-3 rounded-xl bg-zinc-50/90 border border-zinc-200/80 flex items-center justify-between text-xs font-mono">
+                  <div className="my-3.5 p-3 rounded-none bg-zinc-50/90 border border-zinc-200/80 flex items-center justify-between text-xs font-mono">
                     <div className="flex items-center gap-2">
                       <Activity className="w-3.5 h-3.5 text-emerald-600" />
                       <span className="text-zinc-700">FIM Watcher: Active</span>
@@ -343,7 +468,7 @@ export function BentoGrid() {
                   {project.tech.map((tag) => (
                     <span
                       key={tag}
-                      className="px-2 py-0.5 rounded-md text-[11px] font-mono bg-zinc-100/90 text-zinc-700 border border-zinc-200/50"
+                      className="px-2 py-0.5 rounded-[2px] text-[11px] font-mono bg-zinc-100/90 text-zinc-700 border border-zinc-200/50"
                     >
                       {tag}
                     </span>
@@ -362,7 +487,7 @@ export function BentoGrid() {
                         href={project.live}
                         target="_blank"
                         rel="noreferrer"
-                        className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+                        className="p-1.5 rounded-[2px] text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
                         title="Live Demo"
                       >
                         <ExternalLink className="w-4 h-4" />
@@ -372,7 +497,7 @@ export function BentoGrid() {
                       href={project.github}
                       target="_blank"
                       rel="noreferrer"
-                      className="p-1.5 rounded-md text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
+                      className="p-1.5 rounded-[2px] text-zinc-500 hover:text-zinc-900 hover:bg-zinc-100 transition-colors"
                       title="GitHub Repository"
                     >
                       <GithubIcon className="w-4 h-4" />
@@ -385,7 +510,7 @@ export function BentoGrid() {
         })}
 
         {/* ─── Apple / Editorial Bento Stat Card (Inspired by reference picture) ─── */}
-        <article className="relative rounded-2xl p-6 sm:p-7 flex flex-col justify-between overflow-hidden bg-gradient-to-br from-zinc-900 to-zinc-950 text-white lg:col-span-4 border border-zinc-800 shadow-xl">
+        <article className="relative rounded-none p-6 sm:p-7 flex flex-col justify-between overflow-hidden bg-gradient-to-br from-zinc-900 to-zinc-950 text-white lg:col-span-4 border border-zinc-800 shadow-xl">
           <div className="relative z-10">
             <div className="flex items-center justify-between text-zinc-400 font-mono text-xs mb-4">
               <span className="font-serif italic text-zinc-500">[ Core Specs ]</span>
@@ -403,11 +528,11 @@ export function BentoGrid() {
             </p>
 
             <div className="grid grid-cols-2 gap-3 text-left">
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+              <div className="p-3 rounded-none bg-white/5 border border-white/10">
                 <span className="block text-2xl font-black text-white font-mono">100%</span>
                 <span className="text-[11px] font-mono text-zinc-400">Zero-Leak C Clean Code</span>
               </div>
-              <div className="p-3 rounded-xl bg-white/5 border border-white/10">
+              <div className="p-3 rounded-none bg-white/5 border border-white/10">
                 <span className="block text-2xl font-black text-indigo-400 font-mono">POSIX</span>
                 <span className="text-[11px] font-mono text-zinc-400">Deep Unix Standards</span>
               </div>
@@ -445,14 +570,14 @@ export function BentoGrid() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.97, y: 8 }}
               transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
-              className="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto bg-white rounded-2xl sm:rounded-3xl p-6 sm:p-8 shadow-2xl border border-zinc-200/90 text-zinc-900 my-auto"
+              className="relative w-full max-w-2xl max-h-[88vh] overflow-y-auto bg-white rounded-none p-6 sm:p-8 shadow-2xl border border-zinc-200/90 text-zinc-900 my-auto"
               onClick={(e) => e.stopPropagation()}
             >
               {/* Modal Header */}
               <div className="flex items-start justify-between gap-4 pb-5 border-b border-zinc-100">
                 <div className="pr-2">
                   <div className="flex items-center gap-2 mb-2">
-                    <span className="px-2.5 py-0.5 rounded-full text-[10.5px] font-mono font-semibold tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-100 uppercase">
+                    <span className="px-2.5 py-0.5 rounded-none text-[10.5px] font-mono font-semibold tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-100 uppercase">
                       {selectedProject.categoryLabel}
                     </span>
                     <span className="text-zinc-300">·</span>
@@ -472,7 +597,7 @@ export function BentoGrid() {
                 <button
                   type="button"
                   onClick={() => setSelectedProject(null)}
-                  className="flex-shrink-0 w-8 h-8 rounded-full bg-zinc-100 hover:bg-zinc-200/80 text-zinc-500 hover:text-zinc-900 flex items-center justify-center transition-colors cursor-pointer border border-zinc-200/60"
+                  className="flex-shrink-0 w-8 h-8 rounded-none bg-zinc-100 hover:bg-zinc-200/80 text-zinc-500 hover:text-zinc-900 flex items-center justify-center transition-colors cursor-pointer border border-zinc-200/60"
                   aria-label="Close dialog"
                 >
                   <X className="w-4 h-4" />
@@ -482,9 +607,23 @@ export function BentoGrid() {
               {/* Modal Body */}
               <div className="py-5 space-y-6">
                 {/* Description Summary */}
-                <p className="text-xs sm:text-[13px] text-zinc-700 leading-relaxed bg-zinc-50/80 p-3.5 rounded-xl border border-zinc-200/60">
-                  {selectedProject.description}
-                </p>
+                <div className="space-y-2.5">
+                  <p className="text-xs sm:text-[13px] text-zinc-700 leading-relaxed bg-zinc-50/80 p-3.5 rounded-none border border-zinc-200/60">
+                    {selectedProject.description}
+                  </p>
+                  {selectedProject.meta && (
+                    <div className="flex flex-wrap gap-1.5">
+                      {selectedProject.meta.map((item) => (
+                        <span
+                          key={item}
+                          className="px-2.5 py-1 rounded-[2px] text-[11px] font-mono bg-indigo-50/80 text-indigo-700 border border-indigo-200/70 font-medium"
+                        >
+                          {item}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
 
                 {/* Architecture Pipeline Stages - Clean Minimal Timeline */}
                 <div>
@@ -524,7 +663,7 @@ export function BentoGrid() {
                     {selectedProject.architecture.features.map((feat) => (
                       <div
                         key={feat}
-                        className="p-2.5 rounded-xl bg-zinc-50/70 border border-zinc-200/60 flex items-start gap-2 text-xs text-zinc-700 leading-relaxed"
+                        className="p-2.5 rounded-none bg-zinc-50/70 border border-zinc-200/60 flex items-start gap-2 text-xs text-zinc-700 leading-relaxed"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 mt-0.5 flex-shrink-0" />
                         <span>{feat}</span>
@@ -532,6 +671,50 @@ export function BentoGrid() {
                     ))}
                   </div>
                 </div>
+
+                {/* Individual Contributions (when present) */}
+                {selectedProject.architecture.contributions && (
+                  <div>
+                    <h4 className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 font-bold mb-3">
+                      My Individual Contributions
+                    </h4>
+                    <div className="space-y-2">
+                      {selectedProject.architecture.contributions.map((item) => (
+                        <div
+                          key={item}
+                          className="p-2.5 rounded-none bg-zinc-50/70 border border-zinc-200/60 flex items-start gap-2 text-xs text-zinc-700 leading-relaxed"
+                        >
+                          <ChevronRight className="w-3.5 h-3.5 text-indigo-600 mt-0.5 flex-shrink-0" />
+                          <span>{item}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                {/* Technical Challenges & Solutions (when present) */}
+                {selectedProject.architecture.challenges && (
+                  <div>
+                    <h4 className="text-[11px] font-mono uppercase tracking-wider text-zinc-500 font-bold mb-3">
+                      Technical Challenges &amp; Solutions
+                    </h4>
+                    <div className="space-y-2.5">
+                      {selectedProject.architecture.challenges.map((item) => (
+                        <div
+                          key={item.challenge}
+                          className="p-3 rounded-none bg-zinc-50/70 border border-zinc-200/60 text-xs leading-relaxed"
+                        >
+                          <span className="font-semibold text-zinc-900 block">
+                            {item.challenge}
+                          </span>
+                          <span className="text-zinc-600 mt-0.5 block">
+                            {item.solution}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {/* Technologies */}
                 <div>
@@ -542,7 +725,7 @@ export function BentoGrid() {
                     {selectedProject.tech.map((t) => (
                       <span
                         key={t}
-                        className="px-2.5 py-1 rounded-md text-[11px] font-mono bg-zinc-100 text-zinc-800 border border-zinc-200/80 font-medium"
+                        className="px-2.5 py-1 rounded-[2px] text-[11px] font-mono bg-zinc-100 text-zinc-800 border border-zinc-200/80 font-medium"
                       >
                         {t}
                       </span>
@@ -566,7 +749,7 @@ export function BentoGrid() {
                       href={selectedProject.live}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-mono font-bold bg-white text-zinc-800 border border-zinc-300 hover:bg-zinc-50 transition-colors shadow-xs"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-none text-xs font-mono font-bold bg-white text-zinc-800 border border-zinc-300 hover:bg-zinc-50 transition-colors shadow-xs"
                     >
                       <span>Live Demo</span>
                       <ExternalLink className="w-3.5 h-3.5 text-zinc-500" />
@@ -576,7 +759,7 @@ export function BentoGrid() {
                     href={selectedProject.github}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-mono font-bold bg-zinc-900 text-white hover:bg-zinc-800 transition-colors shadow-xs"
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-none text-xs font-mono font-bold bg-zinc-900 text-white hover:bg-zinc-800 transition-colors shadow-xs"
                   >
                     <GithubIcon className="w-3.5 h-3.5" />
                     <span>View Repository</span>

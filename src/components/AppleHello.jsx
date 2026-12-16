@@ -259,7 +259,7 @@ export function AppleHello({ onComplete, autoDismissDelay = 800 }) {
             animate={{ opacity: 1 }}
             transition={{ delay: 0.8, duration: 0.4 }}
             onClick={dismiss}
-            className="absolute bottom-6 right-6 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium text-zinc-500 hover:text-zinc-900 bg-white/70 hover:bg-white/95 backdrop-blur-md border border-zinc-200/60 shadow-sm transition-all duration-200 cursor-pointer active:scale-95"
+            className="absolute bottom-6 right-6 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-medium text-zinc-500 hover:text-zinc-900 bg-white/70 hover:bg-white/95 backdrop-blur-md border border-zinc-200/60 shadow-sm transition-all duration-200 cursor-pointer active:scale-95"
             aria-label="Skip animation"
           >
             <span>Skip</span>
