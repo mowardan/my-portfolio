@@ -1,6 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
 import { PROJECTS } from '../projects.js';
+import { ScrambleText } from './ScrambleText.jsx';
+import { ScrollFade } from './ScrollFade.jsx';
+import { TactileButton } from './TactileButton.jsx';
+import { Ticket } from './Ticket.jsx';
 
 const REDUCED_MOTION =
   typeof window !== 'undefined' &&
@@ -141,10 +146,44 @@ function FeaturedProject({ project, onOpen }) {
         </div>
 
         <aside className="featured__aside" aria-label="Project summary">
-          <div className="featured__score">
-            125<small>/100</small>
-          </div>
-          <p className="featured__score-label">Final evaluation · 42 Common Core</p>
+          <Ticket
+            className="eval-ticket"
+            foil
+            ariaLabel="Final evaluation pass: 125 out of 100 for ft_transcendence, 42 Common Core, team of 4, approximately 245 hours"
+            body={
+              <>
+                <div className="eval-ticket__meta">
+                  <span>Final evaluation</span>
+                  <span>1337 · 42 Network</span>
+                </div>
+                <div className="eval-ticket__score">
+                  <ScrambleText
+                    className="eval-ticket__number"
+                    startOnView
+                    intervalMs={44}
+                    holdMs={360}
+                  >
+                    125
+                  </ScrambleText>
+                  <small>/100</small>
+                </div>
+                <p className="eval-ticket__caption">ft_transcendence · 42 Common Core</p>
+              </>
+            }
+            stub={
+              <>
+                <div className="eval-ticket__stub-cell">
+                  <span>Team</span>
+                  <strong>of 4</strong>
+                </div>
+                <div className="eval-ticket__barcode" aria-hidden="true" />
+                <div className="eval-ticket__stub-cell eval-ticket__stub-cell--right">
+                  <span>Effort</span>
+                  <strong>~245 h</strong>
+                </div>
+              </>
+            }
+          />
 
           <ul className="featured__facts">
             <li>1337 Coding School (42 Network)</li>
@@ -154,15 +193,15 @@ function FeaturedProject({ project, onOpen }) {
           </ul>
 
           <div className="featured__aside-actions">
-            <button
-              type="button"
-              className="btn btn--red btn--full"
+            <TactileButton
+              variant="red"
+              full
               onClick={() => onOpen(project)}
               aria-haspopup="dialog"
+              icon={<ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />}
             >
-              <span>Inspect architecture</span>
-              <span className="btn__arrow" aria-hidden="true">↗</span>
-            </button>
+              Inspect architecture
+            </TactileButton>
             <div className="featured__aside-links">
               <a
                 className="project-card__link"
@@ -305,6 +344,11 @@ function ProjectModal({ project, index, onClose, panelRef, closeButtonRef }) {
           </button>
         </div>
 
+        <ScrollFade
+          className="project-modal__viewport"
+          fadeColor="var(--off)"
+          maxFadeHeight={40}
+        >
         <div className="project-modal__body">
           <div>
             <p className="project-modal__desc">{project.description}</p>
@@ -383,6 +427,7 @@ function ProjectModal({ project, index, onClose, panelRef, closeButtonRef }) {
             </ul>
           </section>
         </div>
+        </ScrollFade>
 
         <div className="project-modal__foot">
           <span className="project-modal__hint">
@@ -402,16 +447,15 @@ function ProjectModal({ project, index, onClose, panelRef, closeButtonRef }) {
                 <span aria-hidden="true">↗</span>
               </a>
             )}
-            <a
-              className="btn btn--red"
+            <TactileButton
               href={project.github}
               target="_blank"
               rel="noreferrer"
+              variant="red"
+              icon={<ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />}
             >
-              <GithubIcon />
-              <span>View repository</span>
-              <span aria-hidden="true">↗</span>
-            </a>
+              View repository
+            </TactileButton>
           </div>
         </div>
       </motion.div>

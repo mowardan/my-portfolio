@@ -4,6 +4,10 @@ import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BentoGrid } from './components/BentoGrid.jsx';
 import { AppleHello } from './components/AppleHello.jsx';
+import { AboutSignature } from './components/AboutSignature.jsx';
+import { ContactActions } from './components/ContactActions.jsx';
+import { ContactStamp } from './components/ContactStamp.jsx';
+import { animateScramble } from './fx/scramble.js';
 import { PortfolioTerminal } from './terminal.js';
 import { renderGitHubSection } from './github.js';
 
@@ -36,12 +40,27 @@ function init() {
   setupTicker();
   setupReveal();
   setupHeroTitle();
+  setupHeroScramble();
   setupPortrait();
-  setupContactCopy();
 
   const bentoRoot = document.getElementById('projects-bento-root');
   if (bentoRoot) {
     createRoot(bentoRoot).render(React.createElement(BentoGrid));
+  }
+
+  const signatureRoot = document.getElementById('about-signature-root');
+  if (signatureRoot) {
+    createRoot(signatureRoot).render(React.createElement(AboutSignature));
+  }
+
+  const contactActionsRoot = document.getElementById('contact-actions-root');
+  if (contactActionsRoot) {
+    createRoot(contactActionsRoot).render(React.createElement(ContactActions));
+  }
+
+  const contactStampRoot = document.getElementById('contact-stamp-root');
+  if (contactStampRoot) {
+    createRoot(contactStampRoot).render(React.createElement(ContactStamp));
   }
 
   try {
@@ -93,6 +112,7 @@ function renderAppleHelloOverlay() {
         }
         window.requestAnimationFrame(() => {
           window.dispatchEvent(new Event('scroll'));
+          window.dispatchEvent(new Event('intro:complete'));
         });
       },
     })
@@ -228,10 +248,14 @@ function setupTicker() {
 
   if (lineNode) {
     let lineIndex = 0;
+    let cancelScramble = null;
     lineNode.textContent = TICKER_LINES[lineIndex];
     window.setInterval(() => {
       lineIndex = (lineIndex + 1) % TICKER_LINES.length;
-      lineNode.textContent = TICKER_LINES[lineIndex];
+      if (cancelScramble) cancelScramble();
+      cancelScramble = animateScramble(lineNode, TICKER_LINES[lineIndex], {
+        intervalMs: 24,
+      });
     }, 4200);
   }
 }
@@ -281,64 +305,31 @@ function setupHeroTitle() {
   });
 }
 
+/* ── Hero eyebrow: scramble in once the intro clears ─────── */
+function setupHeroScramble() {
+  const targets = [...document.querySelectorAll('[data-scramble]')];
+  if (!targets.length) return;
+
+  window.addEventListener('intro:complete', () => {
+    targets.forEach((target) => {
+      const text = target.getAttribute('data-scramble') || '';
+      if (!text) return;
+      const delay = Number(target.getAttribute('data-scramble-delay') || 0);
+      if (target._cancelScramble) target._cancelScramble();
+      target._cancelScramble = animateScramble(target, text, {
+        initialDelay: delay,
+        intervalMs: 34,
+      });
+    });
+  });
+}
+
 /* ── Portrait ────────────────────────────────────────────── */
 function setupPortrait() {
   const portrait = document.querySelector('[data-portrait-image]');
   if (!portrait) return;
   portrait.src = bazghoroImg;
   portrait.alt = 'Portrait of Mohamed Amine Wardane';
-}
-
-/* ── Copy email ──────────────────────────────────────────── */
-function setupContactCopy() {
-  document.querySelectorAll('[data-copy-email]').forEach((button) => {
-    const label = button.querySelector('[data-copy-label]');
-    const email = button.getAttribute('data-copy-email');
-    if (!email) return;
-    let resetTimer;
-
-    const setLabel = (text) => {
-      if (label) label.textContent = text;
-    };
-
-    button.addEventListener('click', async () => {
-      let copied = false;
-
-      try {
-        if (navigator.clipboard?.writeText) {
-          await navigator.clipboard.writeText(email);
-          copied = true;
-        }
-      } catch {
-        copied = false;
-      }
-
-      if (!copied) {
-        try {
-          const helper = document.createElement('textarea');
-          helper.value = email;
-          helper.setAttribute('readonly', '');
-          helper.style.position = 'fixed';
-          helper.style.opacity = '0';
-          document.body.appendChild(helper);
-          helper.select();
-          copied = document.execCommand('copy');
-          helper.remove();
-        } catch {
-          copied = false;
-        }
-      }
-
-      setLabel(copied ? 'Copied ✓' : 'Copy failed');
-      button.classList.toggle('is-copied', copied);
-
-      window.clearTimeout(resetTimer);
-      resetTimer = window.setTimeout(() => {
-        setLabel('Copy email');
-        button.classList.remove('is-copied');
-      }, 2200);
-    });
-  });
 }
 
 if (document.readyState === 'loading') {

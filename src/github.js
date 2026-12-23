@@ -11,6 +11,35 @@ const GITHUB_TOKEN = import.meta.env.VITE_GITHUB_TOKEN || '';
 const FETCH_TIMEOUT = 8000;
 const CACHE_KEY = 'github-portfolio-cache-v7';
 const CACHE_DURATION = 1000 * 60 * 30; // 30 minutes
+const REDUCED_MOTION =
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// Minimal MAW monogram used by the logo trace loader.
+const LOGO_PATHS = [
+  'M12 54 V18 L28 42 L44 18 V54',
+  'M58 54 L74 18 L90 54',
+  'M65 40 H83',
+  'M102 18 L113 54 L125 28 L137 54 L148 18',
+];
+
+function renderLogoTraceLoader() {
+  const strokePaths = (extra = '') =>
+    LOGO_PATHS.map((d) => `<path d="${d}" ${extra} />`).join('');
+
+  return `<svg class="gh-loader" viewBox="0 0 166 72" fill="none" aria-hidden="true">
+    <g class="gh-loader__guide">${strokePaths()}</g>
+    <g class="gh-loader__trace">${LOGO_PATHS.map(
+      (d, index) =>
+        `<path d="${d}" pathLength="1" style="animation-delay:${(index * 0.22).toFixed(2)}s" />`
+    ).join('')}</g>
+    <g class="gh-loader__resolve">${LOGO_PATHS.map(
+      (d, index) =>
+        `<path d="${d}" pathLength="1" style="animation-delay:${(index * 0.04).toFixed(3)}s" />`
+    ).join('')}</g>
+    <circle class="gh-loader__dot" cx="157" cy="50" r="3.5" fill="#E32636" />
+  </svg>`;
+}
 
 const ICON_BOOK =
   '<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M2 2.5A2.5 2.5 0 014.5 0h8.75a.75.75 0 01.75.75v12.5a.75.75 0 01-.75.75h-2.5a.75.75 0 010-1.5h1.75v-2h-8a1 1 0 00-.714 1.7.75.75 0 01-1.072 1.05A2.495 2.495 0 012 11.5v-9zm10.5-1V9h-8c-.356 0-.694.074-1 .208V2.5a1 1 0 011-1h8zM5 12.25v3.25a.25.25 0 00.4.2l1.45-1.087a.25.25 0 01.3 0L8.6 15.7a.25.25 0 00.4-.2v-3.25a.25.25 0 00-.25-.25h-3.5a.25.25 0 00-.25.25z"/></svg>';
@@ -137,9 +166,18 @@ export async function renderGitHubSection(username = 'mowardan') {
     return;
   }
 
-  root.innerHTML = `<div class="gh-state" role="status">
-    <span class="gh-state__row"><span class="gh-spinner" aria-hidden="true"></span><span>Syncing GitHub data…</span></span>
+  const loaderMarkup = `<div class="gh-state gh-state--loading" role="status" aria-live="polite" data-gh-loader>
+    <div class="gh-loader-wrap">
+      ${renderLogoTraceLoader()}
+      <div class="gh-loader-copy">
+        <span class="gh-state__row"><span>Syncing GitHub data…</span></span>
+        <span class="gh-loader-sub">Fetching profile / repositories / languages</span>
+      </div>
+    </div>
   </div>`;
+
+  root.setAttribute('aria-busy', 'true');
+  root.innerHTML = loaderMarkup;
 
   try {
     const [user, repos] = await Promise.all([
@@ -181,11 +219,19 @@ export async function renderGitHubSection(username = 'mowardan') {
         username
       )}" target="_blank" rel="noreferrer" class="btn btn--outline-light gh-profile-link">View full GitHub profile <span aria-hidden="true">↗</span></a></div>`;
 
+    const loader = root.querySelector('[data-gh-loader]');
+    if (loader && !REDUCED_MOTION) {
+      loader.classList.add('is-complete');
+      await new Promise((resolve) => setTimeout(resolve, 540));
+    }
+
+    root.removeAttribute('aria-busy');
     root.innerHTML = html;
     setCache(html);
   } catch (err) {
     console.error('[GitHub] Error rendering section:', err);
     const errorMsg = escapeHtml(err.message || 'Unknown error');
+    root.removeAttribute('aria-busy');
     root.innerHTML = `<div class="gh-state gh-state--error">
       <p>Could not load GitHub data.</p>
       <p class="gh-state__detail">${errorMsg} — try refreshing the page.</p>
