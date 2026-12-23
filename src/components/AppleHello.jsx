@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 
 const PATH_H =
@@ -10,34 +10,45 @@ const PATH_ELLO =
 export function AppleHello({ onComplete, autoDismissDelay = 800 }) {
   const [isVisible, setIsVisible] = useState(true);
   const [isDrawn, setIsDrawn] = useState(false);
+  const dismissTimer = useRef(null);
+  const didComplete = useRef(false);
+  const prefersReduced = useRef(
+    typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  ).current;
 
   const dismiss = useCallback(() => {
+    if (!isVisible) return;
+    window.clearTimeout(dismissTimer.current);
     setIsVisible(false);
-
-    // Ensure page returns to top #about section when hello finishes
-    const aboutSection = document.getElementById('about');
-    if (aboutSection) {
-      aboutSection.scrollIntoView({ behavior: 'instant', block: 'start' });
-    } else {
-      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
-    }
-
-    // Reset URL hash to #about if it was previously pointing elsewhere
-    if (window.location.hash && window.location.hash !== '#about') {
-      try {
-        history.replaceState(null, '', window.location.pathname + window.location.search + '#about');
-      } catch {
-        // ignore history state exceptions
-      }
-    }
-
     if (onComplete) onComplete();
-  }, [onComplete]);
+  }, [isVisible, onComplete]);
 
-  // Handle ESC key to dismiss immediately
+  const handleDrawComplete = useCallback(() => {
+    if (didComplete.current) return;
+    didComplete.current = true;
+    setIsDrawn(true);
+    dismissTimer.current = window.setTimeout(dismiss, autoDismissDelay);
+  }, [autoDismissDelay, dismiss]);
+
+  // Respect reduced motion: show a static hello and dismiss quickly.
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape' || e.key === ' ') {
+    if (!prefersReduced) return undefined;
+    const timer = window.setTimeout(handleDrawComplete, 400);
+    return () => window.clearTimeout(timer);
+  }, [prefersReduced, handleDrawComplete]);
+
+  useEffect(
+    () => () => {
+      window.clearTimeout(dismissTimer.current);
+    },
+    []
+  );
+
+  // Handle ESC / Space to dismiss immediately
+  useEffect(() => {
+    const handleKeyDown = (event) => {
+      if (event.key === 'Escape' || event.key === ' ') {
         dismiss();
       }
     };
@@ -47,150 +58,82 @@ export function AppleHello({ onComplete, autoDismissDelay = 800 }) {
 
   // Lock body scroll and ensure view is at top while intro is playing
   useEffect(() => {
-    if (isVisible) {
-      if ('scrollRestoration' in history) {
-        history.scrollRestoration = 'manual';
-      }
-      window.scrollTo(0, 0);
-
-      const prevOverflow = document.body.style.overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = prevOverflow;
-      };
+    if (!isVisible) return undefined;
+    if ('scrollRestoration' in history) {
+      history.scrollRestoration = 'manual';
     }
-  }, [isVisible]);
 
-  // Handle handwriting animation completion
-  const handleDrawComplete = () => {
-    setIsDrawn(true);
-    // Graceful pause before dissolving into portfolio
-    window.setTimeout(() => {
-      dismiss();
-    }, autoDismissDelay);
-  };
+    try {
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    } catch {
+      window.scrollTo(0, 0);
+    }
+
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isVisible]);
 
   return (
     <AnimatePresence>
       {isVisible && (
         <motion.div
-          key="apple-hello-overlay"
-          initial={{ opacity: 0 }}
+          key="hello-overlay"
+          initial={{ opacity: prefersReduced ? 1 : 0 }}
           animate={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            transition: { duration: 0.85, ease: [0.16, 1, 0.3, 1] },
+            transition: { duration: prefersReduced ? 0 : 0.7, ease: [0.16, 1, 0.3, 1] },
           }}
-          className="fixed inset-0 z-[999999] flex flex-col items-center justify-center select-none overflow-hidden bg-[#fafaf8]"
+          className="hello-overlay"
           role="dialog"
           aria-modal="true"
-          aria-label="Apple Hello Entrance Animation"
+          aria-label="Intro animation — Mohamed Amine Wardane"
         >
-          {/* Flowing Ambient Aurora Background */}
-          <div className="absolute inset-0 pointer-events-none overflow-hidden">
-            {/* Fluid Blob 1 - Indigo/Iris */}
+          <div className="hello-overlay__grid" aria-hidden="true" />
+          <div className="hello-overlay__frame" aria-hidden="true" />
+
+          <p className="hello-overlay__brand" aria-hidden="true">
+            MAW<span>.</span>
+          </p>
+          <p className="hello-overlay__meta" aria-hidden="true">
+            Portfolio / 2026
+            <br />
+            Rabat, Morocco
+          </p>
+
+          <div className="hello-overlay__center">
             <motion.div
-              animate={{
-                x: ['-10%', '15%', '-5%'],
-                y: ['-15%', '10%', '-10%'],
-                scale: [1, 1.25, 1],
-              }}
-              transition={{
-                duration: 12,
-                repeat: Infinity,
-                repeatType: 'reverse',
-                ease: 'easeInOut',
-              }}
-              className="absolute -top-1/4 -left-1/4 w-[85vw] h-[85vw] max-w-[900px] max-h-[900px] rounded-full bg-gradient-to-tr from-indigo-500/20 via-violet-400/25 to-transparent blur-[120px] will-change-transform"
-            />
-
-            {/* Fluid Blob 2 - Warm Amber/Coral */}
-            <motion.div
-              animate={{
-                x: ['15%', '-10%', '10%'],
-                y: ['10%', '-15%', '5%'],
-                scale: [1.1, 0.9, 1.15],
-              }}
-              transition={{
-                duration: 14,
-                repeat: Infinity,
-                repeatType: 'reverse',
-                ease: 'easeInOut',
-                delay: 1,
-              }}
-              className="absolute -bottom-1/4 -right-1/4 w-[80vw] h-[80vw] max-w-[850px] max-h-[850px] rounded-full bg-gradient-to-bl from-amber-400/20 via-rose-300/20 to-transparent blur-[120px] will-change-transform"
-            />
-
-            {/* Fluid Blob 3 - Electric Sky Center Pulse */}
-            <motion.div
-              animate={{
-                scale: [0.85, 1.15, 0.9],
-                opacity: [0.35, 0.65, 0.4],
-              }}
-              transition={{
-                duration: 8,
-                repeat: Infinity,
-                repeatType: 'reverse',
-                ease: 'easeInOut',
-              }}
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[60vw] h-[40vw] max-w-[700px] max-h-[500px] rounded-full bg-gradient-to-r from-sky-400/15 via-indigo-300/20 to-purple-400/15 blur-[100px] will-change-transform"
-            />
-
-            {/* Subtle Apple-style frosted vignette */}
-            <div className="absolute inset-0 bg-radial from-transparent via-[#fafaf8]/30 to-[#fafaf8]/70" />
-
-            {/* Fine grain overlay */}
-            <div
-              className="absolute inset-0 opacity-[0.035] pointer-events-none mix-blend-overlay"
-              style={{
-                backgroundImage:
-                  'radial-gradient(rgba(0,0,0,0.8) 1px, transparent 0)',
-                backgroundSize: '24px 24px',
-              }}
-            />
-          </div>
-
-          {/* Center Apple "hello" SVG Canvas */}
-          <div className="relative z-10 flex flex-col items-center justify-center px-6">
-            <motion.div
-              initial={{ scale: 0.92, opacity: 0 }}
+              initial={prefersReduced ? false : { scale: 0.97, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{
-                scale: 1.05,
+                scale: 1.03,
                 opacity: 0,
-                filter: 'blur(8px)',
-                transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] },
+                transition: { duration: prefersReduced ? 0 : 0.5, ease: [0.16, 1, 0.3, 1] },
               }}
-              transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-              className="relative"
+              transition={{ duration: prefersReduced ? 0 : 0.6, ease: [0.16, 1, 0.3, 1] }}
             >
               <svg
-                className="w-[min(88vw,560px)] h-auto overflow-visible text-[#1d1d1f] drop-shadow-[0_20px_40px_rgba(0,0,0,0.06)]"
+                className="hello-overlay__svg"
                 viewBox="0 0 638 200"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
+                role="img"
+                aria-label="hello"
               >
-                <title>Apple Hello</title>
-
-                {/* Filter for subtle ink bloom */}
                 <defs>
-                  <filter
-                    id="ink-glow"
-                    x="-20%"
-                    y="-20%"
-                    width="140%"
-                    height="140%"
-                  >
+                  <filter id="ink-glow" x="-20%" y="-20%" width="140%" height="140%">
                     <feDropShadow
                       dx="0"
-                      dy="4"
-                      stdDeviation="6"
-                      floodColor="rgba(67, 56, 202, 0.08)"
+                      dy="0"
+                      stdDeviation="7"
+                      floodColor="rgba(227, 38, 54, 0.22)"
                     />
                   </filter>
                 </defs>
 
-                {/* Stroke 1: "h" stem */}
                 <motion.path
                   d={PATH_H}
                   stroke="currentColor"
@@ -198,15 +141,18 @@ export function AppleHello({ onComplete, autoDismissDelay = 800 }) {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   filter="url(#ink-glow)"
-                  initial={{ pathLength: 0, opacity: 0 }}
+                  initial={prefersReduced ? false : { pathLength: 0, opacity: 0 }}
                   animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{
-                    pathLength: { duration: 0.8, ease: 'easeInOut' },
-                    opacity: { duration: 0.3 },
-                  }}
+                  transition={
+                    prefersReduced
+                      ? { duration: 0 }
+                      : {
+                          pathLength: { duration: 0.8, ease: 'easeInOut' },
+                          opacity: { duration: 0.3 },
+                        }
+                  }
                 />
 
-                {/* Stroke 2: "h" hump and cursive "ello" */}
                 <motion.path
                   d={PATH_ELLO}
                   stroke="currentColor"
@@ -214,59 +160,64 @@ export function AppleHello({ onComplete, autoDismissDelay = 800 }) {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   filter="url(#ink-glow)"
-                  initial={{ pathLength: 0, opacity: 0 }}
+                  initial={prefersReduced ? false : { pathLength: 0, opacity: 0 }}
                   animate={{ pathLength: 1, opacity: 1 }}
-                  transition={{
-                    pathLength: {
-                      duration: 2.2,
-                      delay: 0.6,
-                      ease: 'easeInOut',
-                    },
-                    opacity: {
-                      duration: 0.5,
-                      delay: 0.6,
-                    },
-                  }}
-                  onAnimationComplete={handleDrawComplete}
+                  transition={
+                    prefersReduced
+                      ? { duration: 0 }
+                      : {
+                          pathLength: { duration: 2.1, delay: 0.55, ease: 'easeInOut' },
+                          opacity: { duration: 0.5, delay: 0.55 },
+                        }
+                  }
+                  onAnimationComplete={prefersReduced ? undefined : handleDrawComplete}
                 />
               </svg>
-
-              {/* Shimmer light sweep when drawing completes */}
-              {isDrawn && (
-                <motion.div
-                  initial={{ opacity: 0, scale: 0.95 }}
-                  animate={{ opacity: [0, 0.6, 0], scale: 1.05 }}
-                  transition={{ duration: 0.9, ease: 'easeOut' }}
-                  className="absolute inset-0 rounded-full bg-gradient-to-r from-transparent via-white/40 to-transparent blur-md pointer-events-none"
-                />
-              )}
             </motion.div>
 
-            {/* Subtitle indicator */}
+            <div className="hello-overlay__rule" aria-hidden="true" />
+
             <motion.p
-              initial={{ opacity: 0, y: 10 }}
-              animate={{ opacity: 0.75, y: 0 }}
-              transition={{ delay: 1.2, duration: 0.6 }}
-              className="mt-8 text-xs sm:text-sm font-mono tracking-wider text-zinc-600 select-none"
+              className="hello-overlay__subtitle"
+              initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: prefersReduced ? 0 : 1.15, duration: 0.55 }}
             >
-              it's mohamed amine wardane
+              <span>//</span> Mohamed Amine Wardane — Software Engineer
             </motion.p>
           </div>
 
-          {/* Quick Skip Control in Bottom-Right */}
           <motion.button
-            initial={{ opacity: 0 }}
+            type="button"
+            initial={prefersReduced ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
-            transition={{ delay: 0.8, duration: 0.4 }}
+            transition={{ delay: prefersReduced ? 0 : 0.7, duration: 0.4 }}
             onClick={dismiss}
-            className="absolute bottom-6 right-6 z-20 flex items-center gap-1.5 px-3 py-1.5 rounded-none text-xs font-medium text-zinc-500 hover:text-zinc-900 bg-white/70 hover:bg-white/95 backdrop-blur-md border border-zinc-200/60 shadow-sm transition-all duration-200 cursor-pointer active:scale-95"
-            aria-label="Skip animation"
+            className="hello-overlay__skip"
+            aria-label="Skip intro animation"
           >
             <span>Skip</span>
-            <kbd className="px-1.5 py-0.5 text-[10px] font-mono bg-zinc-100 rounded text-zinc-400 border border-zinc-200/50">
-              Esc
-            </kbd>
+            <span className="hello-overlay__skip-key">Esc</span>
           </motion.button>
+
+          {isDrawn && (
+            <motion.span
+              aria-hidden="true"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0, 1, 0] }}
+              transition={{ duration: prefersReduced ? 0 : 0.8, ease: 'easeOut' }}
+              style={{
+                position: 'absolute',
+                left: '50%',
+                top: '50%',
+                width: 'min(84vw, 580px)',
+                height: '1px',
+                background: '#E32636',
+                transformOrigin: 'left center',
+                pointerEvents: 'none',
+              }}
+            />
+          )}
         </motion.div>
       )}
     </AnimatePresence>

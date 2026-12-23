@@ -325,8 +325,9 @@ export class PortfolioTerminal {
   whoami() {
     this.print('Mohamed Amine Wardane', 'highlight');
     this.print('Location  →  Rabat, Morocco', 'normal');
-    this.print('School    →  1337 Coding School', 'normal');
-    this.print('Role      →  Software Engineering Student', 'normal');
+    this.print('School    →  1337 Coding School (42 Network)', 'normal');
+    this.print('Status    →  Common Core completed', 'normal');
+    this.print('Role      →  Software Engineer', 'normal');
   }
 
   about() {
@@ -387,23 +388,23 @@ export class PortfolioTerminal {
     style.id = 'tp-styles';
     style.textContent = `
 /* ═══════════════════════════════════════════════
-   TERMINAL PORTFOLIO — Design System
+   TERMINAL PORTFOLIO — Black / White / Red system
    ═══════════════════════════════════════════════ */
 
 :root {
-  --tp-bg:          rgba(255, 255, 255, 0.58);
-  --tp-bg-alt:      rgba(245, 245, 245, 0.95);
-  --tp-border:      rgba(0, 0, 0, 0.10);
-  --tp-border-focus: rgba(0, 0, 0, 0.22);
-  --tp-text:        #111111;
-  --tp-muted:       #666666;
-  --tp-subtle:      #999999;
-  --tp-accent:      #1f1f1f;
-  --tp-accent-dim:  rgba(0, 0, 0, 0.06);
-  --tp-green:       #2d9e6b;
-  --tp-red:         #d94f4f;
-  --tp-amber:       #b8860b;
-  --tp-radius:      16px;
+  --tp-bg:          #0a0a0a;
+  --tp-bg-alt:      #111111;
+  --tp-border:      #292929;
+  --tp-border-focus:#e32636;
+  --tp-text:        #f5f5f2;
+  --tp-muted:       #a3a3a0;
+  --tp-subtle:      #777777;
+  --tp-accent:      #e32636;
+  --tp-accent-dim:  rgba(227, 38, 54, 0.16);
+  --tp-green:       #f5f5f2;
+  --tp-red:         #e32636;
+  --tp-amber:       #b91c2c;
+  --tp-radius:      0px;
   --tp-font:        'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Menlo', monospace;
   --tp-pad:         clamp(14px, 2.5vw, 24px);
 }
@@ -411,12 +412,10 @@ export class PortfolioTerminal {
 /* ─── Overlay ─────────────────────────────────── */
 .tp-overlay {
   position: fixed; inset: 0;
-  background: rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background: rgba(0, 0, 0, 0.58);
   opacity: 0;
   pointer-events: none;
-  transition: opacity 300ms ease;
+  transition: opacity 240ms ease;
   z-index: 1400;
 }
 .tp-overlay--open {
@@ -432,33 +431,43 @@ export class PortfolioTerminal {
   z-index: 1500;
   width: 52px;
   height: 52px;
-  border-radius: 50%;
+  padding: 0;
+  border-radius: 0;
   border: 1px solid var(--tp-border);
-  background: var(--tp-bg);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--tp-bg-alt);
   color: var(--tp-text);
   cursor: pointer;
   display: grid;
   place-items: center;
-  box-shadow:
-    0 4px 24px rgba(0, 0, 0, 0.1),
-    0 2px 8px rgba(0, 0, 0, 0.06);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.42);
   transition:
-    transform 200ms cubic-bezier(.2,.8,.2,1),
-    box-shadow 200ms ease,
-    border-color 200ms ease;
+    background-color 200ms ease,
+    border-color 200ms ease,
+    color 200ms ease,
+    transform 200ms cubic-bezier(.2,.8,.2,1);
   touch-action: manipulation;
 }
+.tp-launcher::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 9px;
+  height: 9px;
+  background: var(--tp-accent);
+}
 .tp-launcher:hover {
-  transform: scale(1.08);
-  border-color: rgba(0, 0, 0, 0.25);
-  box-shadow:
-    0 6px 32px rgba(0, 0, 0, 0.12),
-    0 0 0 1px rgba(0, 0, 0, 0.1);
+  background: var(--tp-accent);
+  border-color: var(--tp-accent);
+  color: #ffffff;
+  transform: translateY(-2px);
 }
 .tp-launcher:active {
-  transform: scale(0.94);
+  transform: scale(0.95);
+}
+.tp-launcher:focus-visible {
+  outline: 2px solid var(--tp-accent);
+  outline-offset: 3px;
 }
 
 /* ─── Panel ───────────────────────────────────── */
@@ -473,30 +482,25 @@ export class PortfolioTerminal {
   width: min(560px, calc(100vw - 24px));
   height: min(480px, calc(100vh - 180px));
   background: var(--tp-bg);
-  backdrop-filter: blur(28px) saturate(1.5);
-  -webkit-backdrop-filter: blur(28px) saturate(1.5);
   border: 1px solid var(--tp-border);
-  border-radius: var(--tp-radius);
-  box-shadow:
-    0 32px 80px rgba(0, 0, 0, 0.14),
-    0 8px 24px rgba(0, 0, 0, 0.08),
-    0 0 0 1px rgba(0, 0, 0, 0.06) inset;
+  border-radius: 0;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.62);
   overflow: hidden;
   opacity: 0;
-  transform: translateY(14px) scale(0.97);
+  transform: translateY(14px);
   pointer-events: none;
   transition:
-    opacity 240ms cubic-bezier(.15,.7,.3,1),
-    transform 280ms cubic-bezier(.15,.7,.3,1),
-    width 300ms cubic-bezier(.16,1,.3,1),
-    height 300ms cubic-bezier(.16,1,.3,1),
-    right 300ms cubic-bezier(.16,1,.3,1),
-    bottom 300ms cubic-bezier(.16,1,.3,1);
+    opacity 220ms cubic-bezier(.15,.7,.3,1),
+    transform 260ms cubic-bezier(.15,.7,.3,1),
+    width 280ms cubic-bezier(.16,1,.3,1),
+    height 280ms cubic-bezier(.16,1,.3,1),
+    right 280ms cubic-bezier(.16,1,.3,1),
+    bottom 280ms cubic-bezier(.16,1,.3,1);
 }
 
 #interactive-terminal.tp-panel--open {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
   pointer-events: auto;
 }
 
@@ -505,12 +509,9 @@ export class PortfolioTerminal {
   height: min(720px, calc(100vh - 80px)) !important;
   right: 50% !important;
   bottom: 50% !important;
-  transform: translate(50%, 50%) scale(1) !important;
-  border-radius: 0px;
-  box-shadow:
-    0 40px 100px rgba(0, 0, 0, 0.24),
-    0 16px 36px rgba(0, 0, 0, 0.12),
-    0 0 0 1px rgba(0, 0, 0, 0.08) inset;
+  transform: translate(50%, 50%) !important;
+  border-radius: 0;
+  box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7);
 }
 
 #interactive-terminal.tp-panel--minimized {
@@ -518,24 +519,23 @@ export class PortfolioTerminal {
   transform: translateY(60px) scale(0.25) !important;
   transform-origin: bottom right;
   pointer-events: none !important;
-  transition: opacity 220ms ease, transform 260ms cubic-bezier(.4, 0, .2, 1) !important;
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(.4, 0, .2, 1) !important;
 }
 
 .tp-launcher--active-session {
-  box-shadow: 0 0 0 3px rgba(40, 200, 64, 0.35), 0 8px 24px rgba(0, 0, 0, 0.15) !important;
-  border-color: #28c840 !important;
+  border-color: var(--tp-accent) !important;
+  box-shadow: 0 0 0 2px rgba(227, 38, 54, 0.28), 0 16px 36px rgba(0, 0, 0, 0.42) !important;
 }
 
 .tp-launcher--active-session::after {
   content: '';
   position: absolute;
-  top: 4px;
-  right: 4px;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #febc2e;
-  border: 1.5px solid white;
+  top: 6px;
+  right: 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 0;
+  background: var(--tp-accent);
 }
 
 /* ─── Chrome Bar ──────────────────────────────── */
@@ -548,7 +548,8 @@ export class PortfolioTerminal {
   padding: 12px var(--tp-pad) 10px;
   user-select: none;
   position: relative;
-  border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+  background: var(--tp-bg-alt);
+  border-bottom: 1px solid var(--tp-border);
 }
 
 .tp-dots {
@@ -560,11 +561,10 @@ export class PortfolioTerminal {
 }
 
 .tp-dot {
-  width: 12px;
-  height: 12px;
-  border-radius: 50%;
-  border: 0.5px solid rgba(0, 0, 0, 0.15);
-  box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  width: 10px;
+  height: 10px;
+  border-radius: 0;
+  border: 0;
   cursor: pointer;
   padding: 0;
   margin: 0;
@@ -577,8 +577,8 @@ export class PortfolioTerminal {
 }
 
 .tp-dot svg {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   opacity: 0;
   transition: opacity 120ms ease;
   pointer-events: none;
@@ -586,7 +586,7 @@ export class PortfolioTerminal {
 
 .tp-dots:hover .tp-dot svg,
 .tp-dot:focus-visible svg {
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .tp-dot:hover svg {
@@ -595,35 +595,31 @@ export class PortfolioTerminal {
 
 .tp-dot:active {
   transform: scale(0.9);
-  filter: brightness(0.85);
 }
 
 .tp-dot--red {
-  background: #ff5f57;
-  border-color: #e0443e;
+  background: #e32636;
 }
 .tp-dot--red svg {
-  stroke: #4d0000;
+  stroke: #3a0509;
   stroke-width: 1.8;
   stroke-linecap: round;
 }
 
 .tp-dot--yellow {
-  background: #febc2e;
-  border-color: #dea123;
+  background: #6f6f6a;
 }
 .tp-dot--yellow svg {
-  stroke: #5c3b00;
+  stroke: #0a0a0a;
   stroke-width: 2;
   stroke-linecap: round;
 }
 
 .tp-dot--green {
-  background: #28c840;
-  border-color: #1aab2e;
+  background: #f5f5f2;
 }
 .tp-dot--green svg {
-  stroke: #003800;
+  stroke: #0a0a0a;
   stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -633,8 +629,8 @@ export class PortfolioTerminal {
 .tp-title {
   flex: 1;
   text-align: center;
-  font: 600 0.75rem/1 var(--tp-font);
-  letter-spacing: 0.04em;
+  font: 500 0.7rem/1 var(--tp-font);
+  letter-spacing: 0.05em;
   color: var(--tp-muted);
   overflow: hidden;
   text-overflow: ellipsis;
@@ -643,10 +639,11 @@ export class PortfolioTerminal {
 .tp-title-accent {
   color: var(--tp-accent);
   margin-right: 2px;
+  font-weight: 600;
 }
 
 .tp-chrome-spacer {
-  width: 52px;
+  width: 46px;
   flex-shrink: 0;
 }
 
@@ -658,13 +655,14 @@ export class PortfolioTerminal {
   display: flex;
   flex-direction: column;
   position: relative;
+  background: var(--tp-bg);
 }
 .tp-body::before {
   content: '';
   position: absolute;
   top: 0; left: var(--tp-pad); right: var(--tp-pad);
-  height: 20px;
-  background: linear-gradient(to bottom, rgba(255,255,255,0.7), transparent);
+  height: 18px;
+  background: linear-gradient(to bottom, var(--tp-bg), transparent);
   z-index: 2;
   pointer-events: none;
 }
@@ -676,6 +674,8 @@ export class PortfolioTerminal {
   padding: 8px 0 4px;
   -webkit-overflow-scrolling: touch;
   scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: #333 transparent;
 }
 .tp-output::-webkit-scrollbar {
   width: 4px;
@@ -684,16 +684,16 @@ export class PortfolioTerminal {
   background: transparent;
 }
 .tp-output::-webkit-scrollbar-thumb {
-  background: rgba(0, 0, 0, 0.12);
-  border-radius: 0px;
+  background: #333333;
+  border-radius: 0;
 }
 .tp-output::-webkit-scrollbar-thumb:hover {
-  background: rgba(0, 0, 0, 0.2);
+  background: var(--tp-accent);
 }
 
 /* ─── Lines ───────────────────────────────────── */
 .tp-line {
-  font: 500 clamp(0.78rem, 2vw, 0.875rem)/1.7 var(--tp-font);
+  font: 500 clamp(0.76rem, 2vw, 0.84rem)/1.7 var(--tp-font);
   color: var(--tp-text);
   padding: 1px 0;
   overflow-wrap: break-word;
@@ -709,38 +709,39 @@ export class PortfolioTerminal {
   content: '>';
   color: var(--tp-accent);
   margin-right: 8px;
-  font-weight: 400;
+  font-weight: 600;
 }
 
 .tp-line--muted {
-  color: var(--tp-muted);
-  font-size: clamp(0.72rem, 1.8vw, 0.82rem);
+  color: var(--tp-subtle);
+  font-size: clamp(0.7rem, 1.8vw, 0.8rem);
 }
 .tp-line--info {
-  color: var(--tp-accent);
-  letter-spacing: 0.02em;
+  color: #cfcfca;
+  letter-spacing: 0.01em;
 }
 .tp-line--label {
   color: var(--tp-accent);
   font-weight: 600;
   margin-top: 6px;
-  font-size: clamp(0.72rem, 1.8vw, 0.82rem);
+  font-size: clamp(0.7rem, 1.8vw, 0.8rem);
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.1em;
 }
 .tp-line--highlight {
-  color: var(--tp-accent);
+  color: #ffffff;
   font-weight: 700;
-  font-size: clamp(0.85rem, 2.2vw, 0.95rem);
+  font-size: clamp(0.82rem, 2.2vw, 0.92rem);
 }
 .tp-line--success {
-  color: var(--tp-green);
+  color: var(--tp-text);
+  font-weight: 600;
 }
 .tp-line--error {
   color: var(--tp-red);
 }
 .tp-line--normal {
-  color: var(--tp-text);
+  color: #d2d2cd;
 }
 
 /* ─── Input Area ──────────────────────────────── */
@@ -750,30 +751,27 @@ export class PortfolioTerminal {
   align-items: center;
   gap: 8px;
   margin: 6px var(--tp-pad) 0;
-  padding: 10px 14px;
-  background: rgba(0, 0, 0, 0.03);
+  padding: 10px 12px;
+  background: var(--tp-bg-alt);
   border: 1px solid var(--tp-border);
-  border-radius: 0px;
-  transition:
-    border-color 200ms ease,
-    box-shadow 200ms ease;
+  border-radius: 0;
+  transition: border-color 200ms ease;
 }
 .tp-input-area:focus-within {
   border-color: var(--tp-border-focus);
-  box-shadow: 0 0 0 3px var(--tp-accent-dim);
 }
 
 .tp-prompt {
-  font: 600 clamp(0.72rem, 1.8vw, 0.82rem)/1 var(--tp-font);
+  font: 600 clamp(0.7rem, 1.8vw, 0.8rem)/1 var(--tp-font);
   flex-shrink: 0;
   white-space: nowrap;
   user-select: none;
 }
-.tp-prompt-user { color: var(--tp-green); }
+.tp-prompt-user { color: var(--tp-accent); }
 .tp-prompt-at   { color: var(--tp-subtle); }
 .tp-prompt-host { color: var(--tp-muted); }
 .tp-prompt-sep  {
-  color: var(--tp-accent);
+  color: var(--tp-text);
   margin-left: 6px;
   font-weight: 400;
 }
@@ -784,17 +782,18 @@ export class PortfolioTerminal {
   background: transparent;
   border: 0;
   outline: none;
-  font: 500 clamp(0.78rem, 2vw, 0.875rem)/1 var(--tp-font);
+  font: 500 clamp(0.76rem, 2vw, 0.84rem)/1 var(--tp-font);
   color: var(--tp-text);
   caret-color: var(--tp-accent);
-  font-size: max(16px, clamp(0.78rem, 2vw, 0.875rem));
+  font-size: max(16px, clamp(0.76rem, 2vw, 0.84rem));
 }
 .tp-input::placeholder {
   color: var(--tp-subtle);
-  opacity: 0.5;
+  opacity: 0.75;
 }
 .tp-input::selection {
-  background: var(--tp-accent-dim);
+  background: var(--tp-accent);
+  color: #ffffff;
 }
 
 /* ─── Status Bar ──────────────────────────────── */
@@ -802,25 +801,26 @@ export class PortfolioTerminal {
   flex-shrink: 0;
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 6px;
   padding: 9px var(--tp-pad) 10px;
-  font: 500 0.65rem/1 var(--tp-font);
+  font: 500 0.62rem/1 var(--tp-font);
+  letter-spacing: 0.04em;
   color: var(--tp-subtle);
-  border-top: 1px solid rgba(0, 0, 0, 0.06);
+  border-top: 1px solid var(--tp-border);
+  background: var(--tp-bg);
 }
 
 .tp-status-dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
-  background: var(--tp-green);
-  box-shadow: 0 0 6px rgba(45, 158, 107, 0.5);
+  border-radius: 0;
+  background: var(--tp-accent);
   animation: tp-blink 2.4s ease-in-out infinite;
   flex-shrink: 0;
 }
 @keyframes tp-blink {
   0%, 100% { opacity: 1; }
-  50%      { opacity: 0.25; }
+  50%      { opacity: 0.3; }
 }
 
 .tp-status-text {
@@ -839,27 +839,23 @@ export class PortfolioTerminal {
 }
 
 .tp-hint {
-  opacity: 0.5;
+  color: #777777;
   white-space: nowrap;
 }
 .tp-hint-sep {
-  opacity: 0.3;
+  color: #444444;
   flex-shrink: 0;
 }
 
 .tp-status-esc {
   flex-shrink: 0;
   margin-left: 8px;
-  opacity: 0.35;
+  color: #5f5f5f;
   white-space: nowrap;
 }
 
 @media (max-width: 900px) {
   .tp-status-hints { display: none; }
-}
-
-/* ─── Tablet & Small Screens (≤900px) ─────────── */
-@media (max-width: 900px) {
   #interactive-terminal.tp-panel {
     right: 12px;
     bottom: 80px;
@@ -876,16 +872,16 @@ export class PortfolioTerminal {
     width: 100%;
     max-width: 100%;
     height: var(--tp-mobile-height, 70vh) !important;
-    border-radius: 0px;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
     border-bottom: none;
-    transform: translateY(24px) scale(1);
-    box-shadow:
-      0 -8px 40px rgba(0, 0, 0, 0.12),
-      0 0 0 1px rgba(0, 0, 0, 0.06) inset;
+    transform: translateY(24px);
+    box-shadow: 0 -8px 40px rgba(0, 0, 0, 0.55);
   }
 
   #interactive-terminal.tp-panel--open {
-    transform: translateY(0) scale(1);
+    transform: translateY(0);
   }
 
   .tp-chrome {
@@ -898,10 +894,10 @@ export class PortfolioTerminal {
     top: 6px;
     left: 50%;
     transform: translateX(-50%);
-    width: 36px;
-    height: 4px;
-    border-radius: 0px;
-    background: rgba(0, 0, 0, 0.12);
+    width: 34px;
+    height: 2px;
+    border-radius: 0;
+    background: var(--tp-border);
   }
 
   .tp-launcher {
@@ -912,7 +908,6 @@ export class PortfolioTerminal {
   }
 }
 
-/* ─── Extra small (≤360px) ────────────────────── */
 @media (max-width: 360px) {
   :root {
     --tp-pad: 10px;
@@ -921,11 +916,11 @@ export class PortfolioTerminal {
     height: var(--tp-mobile-height, 65vh) !important;
   }
   .tp-dot {
-    width: 10px;
-    height: 10px;
+    width: 9px;
+    height: 9px;
   }
   .tp-title {
-    font-size: 0.68rem;
+    font-size: 0.66rem;
   }
 }
     `;
